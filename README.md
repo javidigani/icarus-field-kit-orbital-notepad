@@ -2,6 +2,8 @@
 
 An in-game to-do list and shared notepad mod for the Steam game **Icarus**, built as a [UE4SS](https://github.com/UE4SS-RE/RE-UE4SS) Lua mod.
 
+**For players who love Icarus but can't play it every day.** These mods don't play the game for you. They get you back into it faster. This one helps you **pick up where you left off**: write down what you were doing, and read it when you come back.
+
 - Adds a **TO-DO LIST** button to the Orbital Exchange screen, beside REQUEST EQUIPMENT.
 - Opens a plain text notepad that every player with the mod can read and change.
 - Keeps one list per prospect. Every Orbital Exchange in the prospect opens the same one.
