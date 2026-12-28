@@ -129,7 +129,7 @@ Look in `...\Win64\ue4ss\UE4SS.log` for lines starting with `[IcarusOrbitalNotep
 | `Scripts/tracker.lua` | Finds game objects without repeated scans |
 | `tests/` | Tests against a stand-in for the game: `pip install lupa`, then `python tests/run.py` |
 
-Tested with Icarus 3.1.1 and UE4SS v4.0.0 in single player: the button, the window, typing and saving. Sharing a list on a dedicated server, two players editing at once, and `!todo` have only been tested against a stand-in for the game.
+Tested with Icarus 3.1.1 and UE4SS v4.0.0 on a PC that is its own server: the button, the window, typing, saving, reading the list again after a restart, and `!todo`. A dedicated server, two players editing at once, `!todo` from a player without the mod, and lists longer than 10 lines in the chat have only been tested against a stand-in for the game.
 
 ## How does this mod control performance impact and lag?
 
