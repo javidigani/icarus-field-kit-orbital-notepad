@@ -118,8 +118,8 @@ LoopInGameThreadAfterFrames = function(_, fn) tick = fn end
 Key = { ESCAPE = 1 }
 RegisterKeyBind = function(_, fn) escape = fn end
 dofile("IcarusOrbitalNotepad/Scripts/main.lua")
-local folder = os.tmpname(); os.remove(folder); os.execute("mkdir " .. folder)
-require("store").folder = folder
+local folder = os.tmpname(); os.remove(folder); os.execute("mkdir -p " .. folder .. "/Mod")
+require("store").folder = folder .. "/Mod"
 local Protocol = require("protocol")
 
 local function run(seconds) for _ = 1, seconds * 20 do time = time + 0.05; startServer(); tick(); local q = queue; queue = {}; for _, fn in ipairs(q) do fn() end end end

@@ -19,7 +19,7 @@ local NO_ANSWER_SECONDS = 3       -- after this long, the server probably doesn'
 local SERVER_START_MS = 1000
 
 local function log(msg) print("[IcarusOrbitalNotepad] " .. msg .. "\n") end
-for _, part in ipairs({ Tracker, Client, Server, Chat, Store, Exchange, Window, UI, require("fonts") }) do part.log = log end
+for _, part in ipairs({ Tracker, Client, Server, Chat, Store, Exchange, Window, UI, require("fonts"), require("keep") }) do part.log = log end
 
 local source = debug.getinfo(1, "S").source:gsub("^@", "")
 Store.folder = source:match("^(.*)[/\\][Ss]cripts[/\\]") or "."

@@ -35,8 +35,9 @@ https://github.com/javidigani/icarus-orbital-notepad on this Windows PC, followi
 3. On the server only: in ue4ss\UE4SS-settings.ini, set GuiConsoleEnabled and
    GuiConsoleVisible to 0.
 4. Copy the IcarusOrbitalNotepad folder from the repository into Win64\ue4ss\Mods\,
-   keeping its enabled.txt file. If an older copy is there, replace only its Scripts folder
-   and keep every list_*.txt file: those are the players' lists.
+   keeping its enabled.txt file. If an older copy is there, copy over it and don't
+   delete anything. Keep every file with "list_" in its name, there and in Mods: those are
+   the players' lists.
 5. Only add new files, apart from the two settings in step 3. Don't change, move or delete
    any existing game file, and don't touch my save data.
 6. Before each step, tell me what you will download, copy or change and where, and wait for
@@ -60,7 +61,11 @@ No mod manager is needed (no Vortex, no Icarus Mod Manager). You only copy UE4SS
 4. Start Icarus (if it was running, close it completely first) and load into a prospect.
    Open an Orbital Exchange: the **TO-DO LIST** button is beside REQUEST EQUIPMENT.
 
-To update, replace the `Scripts` folder and keep the `list_*.txt` files.
+### Updating
+
+Close Icarus and replace the mod's folder with the new one. The lists are kept beside it, in the `IcarusOrbitalNotepad_list_*.txt` files in `ue4ss\Mods`. On a dedicated server, stop the server and do the same there.
+
+Earlier versions kept them in the mod's folder. If the old folder still has `list_*.txt` files, copy the new folder over the old one instead of deleting it first. Each list is moved out the first time it is opened.
 
 ### Dedicated server
 
@@ -96,11 +101,11 @@ If someone else saved while you were typing, the mod combines their changes with
 
 ## Where the list is kept
 
-On the server, in `...\ue4ss\Mods\IcarusOrbitalNotepad\list_<prospect>.txt`. It is not part of the Icarus save, so back it up and move it along with your saves.
+On the server, in `...\ue4ss\Mods\IcarusOrbitalNotepad_list_<prospect>.txt`. It is not part of the Icarus save, so back it up and move it along with your saves.
 
 ## Uninstall
 
-Delete the `IcarusOrbitalNotepad` folder. On the server, and on a PC that you play alone or host on, this also deletes the lists. Copy the `list_*.txt` files first if you want to keep them. To remove UE4SS entirely, delete `dwmapi.dll` and the `ue4ss` folder from `Win64`.
+Delete the `IcarusOrbitalNotepad` folder. The lists stay in the `IcarusOrbitalNotepad_list_*.txt` files beside it, on the server or on a PC that you play alone or host on. Delete those too if you don't need them. To remove UE4SS entirely, delete `dwmapi.dll` and the `ue4ss` folder from `Win64`.
 
 ## Troubleshooting
 
@@ -125,6 +130,7 @@ Look in `...\Win64\ue4ss\UE4SS.log` for lines starting with `[IcarusOrbitalNotep
 | `Scripts/notes.lua` | Unsaved changes, and combining edits |
 | `Scripts/client.lua`, `Scripts/protocol.lua` | The player's side of the connection |
 | `Scripts/server.lua`, `Scripts/store.lua` | The server's side, and the list files |
+| `Scripts/keep.lua` | Keeps the list files outside the mod's folder |
 | `Scripts/chat.lua` | The `!todo` chat command, on the server |
 | `Scripts/tracker.lua` | Finds game objects without repeated scans |
 | `tests/` | Tests against a stand-in for the game: `pip install lupa`, then `python tests/run.py` |
