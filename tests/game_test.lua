@@ -76,10 +76,13 @@ object("Lib", "/Script/UMG.Default__WidgetBlueprintLibrary", { Create = function
 end })
 
 local hooks, queue, serverOn = {}, {}, true
-RegisterHook = function(path, fn) hooks[path] = fn end
+local after = {}
+RegisterHook = function(path, fn, post) hooks[path], after[path] = fn, post end
 local SIGN = "/Game/BP/Player/BP_NetworkProxyComponentSurvival.BP_NetworkProxyComponentSurvival_C:Proxy_UpdateSignText"
 local MESSAGE = "/Script/Engine.PlayerController:ClientMessage"
 object("Function", SIGN)
+local CHAT = "/Script/Icarus.IcarusPlayerController:ServerSendChatMessage"
+object("Function", CHAT)
 local function param(v) return { get = function() return v end } end
 local exchange = object("BP_Exotic_Delivery_Interface_C", nil, { at = { X = 1, Y = 2, Z = 3 } })
 local world = object("World", nil, { GameState = { ReplicatedActiveProspect = { ProspectID = FText("Test") } } })
@@ -205,6 +208,23 @@ local count = #made
 screen.EquipmentPanels.visible = true; run(0.5); check(#made <= count + 1, "one separate button at most")
 screen.EquipmentPanels.visible = false; row.visible = true; run(0.5)
 click(button); run(0.5); check(typed() == "walked away", "back to the button in the row")
+-- !todo in chat, from a player without the mod. Other chat gets no answer.
+local chat = {}
+local guest = object("PC", nil, { world = world })
+guest.HasAuthority = function() return true end
+guest.ClientReceiveServerMessage = function(_, text) chat[#chat + 1] = text end
+local function say(text)
+    chat = {}
+    hooks[CHAT](param(guest), param(FText(text)))
+    chat[#chat + 1] = "<" .. text .. ">"        -- the game shows the message itself
+    after[CHAT](param(guest), param(FText(text)))
+    return table.concat(chat, "|")
+end
+check(say("!todo") == "<!todo>|To-do list:|walked away", "!todo answers after the command")
+check(say("what is !todo") == "<what is !todo>", "other chat is left alone")
+guest.HasAuthority = function() return false end
+check(say("!todo") == "<!todo>", "a player's PC doesn't answer for the server")
+
 -- A second exchange in the prospect opens the same list.
 click(made[#made]); run(0.5)
 screen.LinkedActor = object("BP_Exotic_Delivery_Interface_C"); click(button); run(0.5)

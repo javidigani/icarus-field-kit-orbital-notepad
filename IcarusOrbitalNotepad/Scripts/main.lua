@@ -7,6 +7,7 @@ local Tracker = require("tracker")
 local Notes = require("notes")
 local Client = require("client")
 local Server = require("server")
+local Chat = require("chat")
 local Store = require("store")
 local Exchange = require("exchange")
 local Window = require("window")
@@ -18,7 +19,7 @@ local NO_ANSWER_SECONDS = 3       -- after this long, the server probably doesn'
 local SERVER_START_MS = 1000
 
 local function log(msg) print("[IcarusOrbitalNotepad] " .. msg .. "\n") end
-for _, part in ipairs({ Tracker, Client, Server, Store, Exchange, Window, UI, require("fonts") }) do part.log = log end
+for _, part in ipairs({ Tracker, Client, Server, Chat, Store, Exchange, Window, UI, require("fonts") }) do part.log = log end
 
 local source = debug.getinfo(1, "S").source:gsub("^@", "")
 Store.folder = source:match("^(.*)[/\\][Ss]cripts[/\\]") or "."
@@ -151,7 +152,7 @@ local function safeTick()
 end
 
 Client.start()
-LoopInGameThreadWithDelay(SERVER_START_MS, Server.start)
+LoopInGameThreadWithDelay(SERVER_START_MS, function() Server.start(); Chat.start() end)
 if EngineTickAvailable then
     LoopInGameThreadAfterFrames(1, safeTick)
 else
