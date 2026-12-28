@@ -7,8 +7,9 @@ An in-game to-do list and shared notepad mod for the Steam game **Icarus**, buil
 - Adds a **TO-DO LIST** button to the Orbital Exchange screen, beside REQUEST EQUIPMENT.
 - Opens a plain text notepad that every player with the mod can read and change.
 - Keeps one list per prospect. Every Orbital Exchange in the prospect opens the same one.
+- Shows the list in the chat to anyone who types `!todo`, even without the mod on their PC.
 - Combines the changes when two players edit at the same time.
-- Goes on the **server** and on the PC of each player who wants to use the list. Players without the mod don't see the button.
+- Goes on the **server** and on the PC of each player who wants to use the list. Players without the mod don't see the button, but can read the list with `!todo`.
 
 It does not change any game file or save data. The list is kept in a small text file on the server.
 
@@ -74,13 +75,18 @@ A rented server works only if the host lets you upload `.dll` files.
 
 ## Controls
 
-The mod has no hotkeys and no settings. Everything is on the Orbital Exchange screen.
+The mod has no hotkeys and no settings. The list is opened on the Orbital Exchange screen, or read in the chat.
 
 | Control | Action |
 | --- | --- |
 | **TO-DO LIST** on the Orbital Exchange | Open the list |
 | **SAVE** | Save the list for everyone |
 | **CLOSE** or Esc | Save and close |
+| `!todo` in the chat | Show the list in the chat. Longer lists are shown 10 lines at a time: `!todo 2` shows the next ones |
+
+### The chat command
+
+`!todo` works for every player on a server with the mod, also from places far from an exchange. Only the player who types it gets the answer. It shows the saved list, so text that someone is still typing is not in it. The chat can only read the list, not change it.
 
 ### How saving works
 
@@ -104,6 +110,7 @@ Look in `...\Win64\ue4ss\UE4SS.log` for lines starting with `[IcarusOrbitalNotep
 | --- | --- |
 | `loaded` | The mod started |
 | `ready to keep lists` | This PC or server can keep lists |
+| `ready for !todo in chat` | This PC or server can answer `!todo` |
 | `first answer from the server` | The connection to the server's copy of the mod works |
 | `the list file is damaged, not touching it` | The first line of that list file is not `version` and a number. Fix the file, or move it away to start an empty list |
 | The window says that the server doesn't have the mod | Install it there and check the server's own `UE4SS.log` |
@@ -118,17 +125,18 @@ Look in `...\Win64\ue4ss\UE4SS.log` for lines starting with `[IcarusOrbitalNotep
 | `Scripts/notes.lua` | Unsaved changes, and combining edits |
 | `Scripts/client.lua`, `Scripts/protocol.lua` | The player's side of the connection |
 | `Scripts/server.lua`, `Scripts/store.lua` | The server's side, and the list files |
+| `Scripts/chat.lua` | The `!todo` chat command, on the server |
 | `Scripts/tracker.lua` | Finds game objects without repeated scans |
 | `tests/` | Tests against a stand-in for the game: `pip install lupa`, then `python tests/run.py` |
 
-Tested with Icarus 3.1.1 and UE4SS v4.0.0 in single player: the button, the window, typing and saving. Sharing a list on a dedicated server, and two players editing at once, have only been tested against a stand-in for the game.
+Tested with Icarus 3.1.1 and UE4SS v4.0.0 on a PC that is its own server: the button, the window, typing, saving, reading the list again after a restart, and `!todo`. A dedicated server, two players editing at once, `!todo` from a player without the mod, and lists longer than 10 lines in the chat have only been tested against a stand-in for the game.
 
 ## How does this mod control performance impact and lag?
 
 Icarus can lag on its own, so this mod is built to stay out of the way:
 
 - **Almost no network traffic.** Your game asks for the list when you open the exchange, and then every 1.5 seconds while the list is open. Each message is about 2 KB at most. With the exchange closed, it sends nothing, except to finish a save.
-- **The server only answers.** It does nothing until a player asks, and writes the file only when the list changes. The lists stay in memory in between.
+- **The server only answers.** It does nothing until a player asks, and writes the file only when the list changes. The lists stay in memory in between. It looks at each chat message only to see whether it is `!todo`.
 - **No full-object scans during play.** Scanning every object in the game is what usually causes hitches in UE4SS mods. This mod does one scan per map load to find existing exchange screens. After that the game tells it when a new one is created. It also looks through the game's text labels once, the first time it needs the game's fonts.
 - **Light per-frame work.** While the exchange is closed, each frame only checks whether its screen has opened.
 - **No changes to the game world.** The mod never changes game state or save data.
