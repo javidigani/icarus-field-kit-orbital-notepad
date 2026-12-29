@@ -1,5 +1,5 @@
 -- Tests for the !todo command: what counts as the command, and how a list is split into pages.
-package.path = "IcarusOrbitalNotepad/Scripts/?.lua;" .. package.path
+package.path = "IcarusVanillaPlus_OrbitalNotepad/Scripts/?.lua;" .. package.path
 local Chat = require("chat")
 local function eq(got, want, what) if got ~= want then error(what .. ": got " .. tostring(got), 2) end end
 local function answer(text, page) return table.concat(Chat.answer(text, page), "|") end

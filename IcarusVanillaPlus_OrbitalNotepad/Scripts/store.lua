@@ -1,4 +1,4 @@
--- One list for each prospect, each in its own file: IcarusOrbitalNotepad_list_<prospect>.txt in
+-- One list for each prospect, each in its own file: IcarusVanillaPlus_OrbitalNotepad_list_<prospect>.txt in
 -- ue4ss\Mods on the server (keep.lua). The first line holds the version, the rest is the text. No game calls here.
 
 local Keep = require("keep")

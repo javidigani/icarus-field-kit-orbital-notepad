@@ -13,13 +13,15 @@ An in-game to-do list and shared notepad mod for the Steam game **Icarus**, buil
 
 It does not change any game file or save data. The list is kept in a small text file on the server.
 
+Part of the **Icarus Vanilla+** package: the [Icarus Vanilla+ Mod Manager](https://github.com/javidigani/icarus-vanilla-plus-mod-manager) installs this mod and keeps it up to date. You can also install it on its own, as described below.
+
 ## Install with an AI agent
 
 If you use an AI coding agent that can work with files on your PC (for example Claude Code), paste this prompt into it. Do this on each player's PC and on the server PC:
 
 ```text
 Install the Icarus Orbital Notepad mod from
-https://github.com/javidigani/icarus-orbital-notepad on this Windows PC, following the
+https://github.com/javidigani/icarus-vanilla-plus-orbital-notepad on this Windows PC, following the
 "Manual install" steps in its README.
 
 1. Ask me whether this PC is for playing, runs the dedicated server, or both.
@@ -34,10 +36,12 @@ https://github.com/javidigani/icarus-orbital-notepad on this Windows PC, followi
    folder into Win64.
 3. On the server only: in ue4ss\UE4SS-settings.ini, set GuiConsoleEnabled and
    GuiConsoleVisible to 0.
-4. Copy the IcarusOrbitalNotepad folder from the repository into Win64\ue4ss\Mods\,
+4. Copy the IcarusVanillaPlus_OrbitalNotepad folder from the repository into Win64\ue4ss\Mods\,
    keeping its enabled.txt file. If an older copy is there, copy over it and don't
    delete anything. Keep every file with "list_" in its name, there and in Mods: those are
    the players' lists.
+   If there is a folder called IcarusOrbitalNotepad, the mod's earlier name, rename it to
+   IcarusVanillaPlus_OrbitalNotepad before copying, and remove its line from Mods\mods.txt if it has one.
 5. Only add new files, apart from the two settings in step 3. Don't change, move or delete
    any existing game file, and don't touch my save data.
 6. Before each step, tell me what you will download, copy or change and where, and wait for
@@ -55,17 +59,19 @@ No mod manager is needed (no Vortex, no Icarus Mod Manager). You only copy UE4SS
 2. Extract `dwmapi.dll` and the `ue4ss` folder into
    `<Steam library>\steamapps\common\Icarus\Icarus\Binaries\Win64`.
    These are new files; no existing game file is changed.
-3. Copy the `IcarusOrbitalNotepad` folder from this repository into
-   `...\Win64\ue4ss\Mods\`, so you end up with `...\Win64\ue4ss\Mods\IcarusOrbitalNotepad\Scripts\main.lua`.
+3. Copy the `IcarusVanillaPlus_OrbitalNotepad` folder from this repository into
+   `...\Win64\ue4ss\Mods\`, so you end up with `...\Win64\ue4ss\Mods\IcarusVanillaPlus_OrbitalNotepad\Scripts\main.lua`.
    The `enabled.txt` file inside it turns the mod on.
 4. Start Icarus (if it was running, close it completely first) and load into a prospect.
    Open an Orbital Exchange: the **TO-DO LIST** button is beside REQUEST EQUIPMENT.
 
 ### Updating
 
-Close Icarus and replace the mod's folder with the new one. The lists are kept beside it, in the `IcarusOrbitalNotepad_list_*.txt` files in `ue4ss\Mods`. On a dedicated server, stop the server and do the same there.
+Close Icarus and replace the mod's folder with the new one. The lists are kept beside it, in the `IcarusVanillaPlus_OrbitalNotepad_list_*.txt` files in `ue4ss\Mods`. On a dedicated server, stop the server and do the same there.
 
 Earlier versions kept them in the mod's folder. If the old folder still has `list_*.txt` files, copy the new folder over the old one instead of deleting it first. Each list is moved out the first time it is opened.
+
+The folder was called `IcarusOrbitalNotepad` before. If you have that one, close Icarus, rename it to `IcarusVanillaPlus_OrbitalNotepad`, and copy the new folder over it. If `ue4ss\Mods\mods.txt` has a line for `IcarusOrbitalNotepad`, delete that line. Files in `ue4ss\Mods` that start with `IcarusOrbitalNotepad_` are renamed by the mod. If both folders are there and turned on, only the old one runs.
 
 ### Dedicated server
 
@@ -74,7 +80,7 @@ If you play alone or host from your own game, your PC is the server and you can 
 1. Stop the dedicated server (Windows).
 2. Follow steps 1 to 3 above, but use the server's `Icarus\Binaries\Win64` folder. It holds `IcarusServer-Win64-Shipping.exe`.
 3. In `ue4ss\UE4SS-settings.ini`, set `GuiConsoleEnabled = 0` and `GuiConsoleVisible = 0`.
-4. Start the server. Once a prospect is loaded, `ue4ss\UE4SS.log` shows `[IcarusOrbitalNotepad] ready to keep lists`.
+4. Start the server. Once a prospect is loaded, `ue4ss\UE4SS.log` shows `[IcarusVanillaPlus_OrbitalNotepad] ready to keep lists`.
 
 A rented server works only if the host lets you upload `.dll` files.
 
@@ -103,15 +109,15 @@ If someone else saved while you were typing, the mod combines their changes with
 
 ## Where the list is kept
 
-On the server, in `...\ue4ss\Mods\IcarusOrbitalNotepad_list_<prospect>.txt`. It is not part of the Icarus save, so back it up and move it along with your saves.
+On the server, in `...\ue4ss\Mods\IcarusVanillaPlus_OrbitalNotepad_list_<prospect>.txt`. It is not part of the Icarus save, so back it up and move it along with your saves.
 
 ## Uninstall
 
-Delete the `IcarusOrbitalNotepad` folder. The lists stay in the `IcarusOrbitalNotepad_list_*.txt` files beside it, on the server or on a PC that you play alone or host on. Delete those too if you don't need them. To remove UE4SS entirely, delete `dwmapi.dll` and the `ue4ss` folder from `Win64`.
+Delete the `IcarusVanillaPlus_OrbitalNotepad` folder. The lists stay in the `IcarusVanillaPlus_OrbitalNotepad_list_*.txt` files beside it, on the server or on a PC that you play alone or host on. Delete those too if you don't need them. To remove UE4SS entirely, delete `dwmapi.dll` and the `ue4ss` folder from `Win64`.
 
 ## Troubleshooting
 
-Look in `...\Win64\ue4ss\UE4SS.log` for lines starting with `[IcarusOrbitalNotepad]`.
+Look in `...\Win64\ue4ss\UE4SS.log` for lines starting with `[IcarusVanillaPlus_OrbitalNotepad]`.
 
 | Line or message | What it means |
 | --- | --- |
@@ -127,6 +133,7 @@ Look in `...\Win64\ue4ss\UE4SS.log` for lines starting with `[IcarusOrbitalNotep
 | Path | What it does |
 | --- | --- |
 | `Scripts/main.lua` | Entry point: connects the parts below |
+| `Scripts/renamed.lua` | Keeps the mod from running twice while a copy under its earlier name is still turned on |
 | `Scripts/exchange.lua` | Finds the open exchange screen and adds the button |
 | `Scripts/window.lua`, `Scripts/ui.lua`, `Scripts/fonts.lua` | The notepad window in the game's style |
 | `Scripts/notes.lua` | Unsaved changes, and combining edits |

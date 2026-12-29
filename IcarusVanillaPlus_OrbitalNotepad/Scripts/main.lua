@@ -1,7 +1,13 @@
--- IcarusOrbitalNotepad
+-- IcarusVanillaPlus_OrbitalNotepad
 -- Adds a TO-DO LIST button to the Orbital Exchange screen. It opens a plain text notepad
 -- that every player with this mod can read and change. The server keeps one list for each
 -- prospect, so the same mod folder goes on the players' PCs and on the server.
+
+local Renamed = require("renamed")
+if Renamed.oldCopyIsOn(debug.getinfo(1, "S").source:gsub("^@", ""):match("^(.*)[/\\][Ss]cripts[/\\]") or ".") then
+    print("[IcarusVanillaPlus_OrbitalNotepad] " .. Renamed.MESSAGE .. "\n")
+    return
+end
 
 local Tracker = require("tracker")
 local Notes = require("notes")
@@ -18,7 +24,7 @@ local ASK_SECONDS = 1.5         -- how often to ask the server for changes while
 local NO_ANSWER_SECONDS = 3       -- after this long, the server probably doesn't have the mod
 local SERVER_START_MS = 1000
 
-local function log(msg) print("[IcarusOrbitalNotepad] " .. msg .. "\n") end
+local function log(msg) print("[IcarusVanillaPlus_OrbitalNotepad] " .. msg .. "\n") end
 for _, part in ipairs({ Tracker, Client, Server, Chat, Store, Exchange, Window, UI, require("fonts"), require("keep") }) do part.log = log end
 
 local source = debug.getinfo(1, "S").source:gsub("^@", "")

@@ -1,6 +1,6 @@
 -- Runs the whole mod against a stand-in for the game: a server that answers late,
 -- a second player and an Orbital Exchange screen. It checks the flow, not how the game draws it.
-package.path = "IcarusOrbitalNotepad/Scripts/?.lua;" .. package.path
+package.path = "IcarusVanillaPlus_OrbitalNotepad/Scripts/?.lua;" .. package.path
 
 local objects, serial, time = {}, 0, 0
 os.clock = function() return time end
@@ -117,7 +117,7 @@ LoopInGameThreadWithDelay = function(_, fn) startServer = fn end
 LoopInGameThreadAfterFrames = function(_, fn) tick = fn end
 Key = { ESCAPE = 1 }
 RegisterKeyBind = function(_, fn) escape = fn end
-dofile("IcarusOrbitalNotepad/Scripts/main.lua")
+dofile("IcarusVanillaPlus_OrbitalNotepad/Scripts/main.lua")
 local folder = os.tmpname(); os.remove(folder); os.execute("mkdir -p " .. folder .. "/Mod")
 require("store").folder = folder .. "/Mod"
 local Protocol = require("protocol")

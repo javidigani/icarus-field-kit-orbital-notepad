@@ -1,5 +1,5 @@
 -- Tests for the shared text: merging, saving, lost writes and simultaneous edits.
-package.path = "IcarusOrbitalNotepad/Scripts/?.lua;" .. package.path
+package.path = "IcarusVanillaPlus_OrbitalNotepad/Scripts/?.lua;" .. package.path
 local Notes = require("notes")
 
 local function eq(got, want, what)

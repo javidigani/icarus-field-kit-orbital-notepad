@@ -4,6 +4,8 @@
 --   the exchange. An exchange is no sign, so the game itself does nothing with it.
 -- * Server to player: the engine's ClientMessage, with this mod's name as the message type.
 
+-- NAME is the mod's earlier folder name. It stays, so that a player and a server can have versions
+-- from before and after the folder was renamed.
 local Protocol = { NAME = "IcarusOrbitalNotepad", MAX_BYTES = 2000 }
 
 function Protocol.clean(text) return (text:gsub("\r\n?", "\n")) end
