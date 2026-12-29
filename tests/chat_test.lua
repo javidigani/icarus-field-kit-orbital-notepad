@@ -9,8 +9,10 @@ eq(Chat.parse("!todo 3"), 3, "page"); eq(Chat.parse("!todo 0"), 1, "page 0")
 eq(Chat.parse("!todo " .. ("9"):rep(40)), 1, "a silly number")
 for _, other in ipairs({ "", "todo", "!todos", "!todo3", "!todo wood", "see !todo" }) do eq(Chat.parse(other), nil, other) end
 
-eq(answer("", 1), "The to-do list is empty.", "empty"); eq(answer("\n  \n", 1), "The to-do list is empty.", "blank")
+local NOTHING = "There is nothing left to do on the to-do list."
+eq(answer("", 1), NOTHING, "empty"); eq(answer("\n  \n", 1), NOTHING, "blank")
 eq(answer("wood\n\nstone\n", 4), "To-do list:|wood|stone", "one page")
+eq(answer("[x] wood\n[ ] stone", 1), "To-do list:|stone", "ticked tasks are left out"); eq(answer("[x] wood", 1), NOTHING, "all ticked")
 local long = {}
 for i = 1, 21 do long[i] = "L" .. i end
 long = table.concat(long, "\n")

@@ -18,7 +18,7 @@ end
 local function noop() end
 for _, k in ipairs({ "SetColorAndOpacity", "SetFont", "SetBrushColor", "SetPadding", "SetSize", "SetWidthOverride",
     "SetHeightOverride", "SetVerticalAlignment", "SetHorizontalAlignment", "SetAnchors", "SetAlignment", "SetAutoSize",
-    "SetHintText", "SetClipping", "SetKeyboardFocus" }) do methods[k] = noop end
+    "SetHintText", "SetClipping", "SetKeyboardFocus", "SetPosition" }) do methods[k] = noop end
 function methods:IsValid() return objects[self.path_] == self end
 function methods:GetFullName() return self.class_ .. " " .. self.path_ end
 function methods:GetClass() local c = self.class_; return object("Class", "/Class." .. c, { name = c }) end
@@ -41,6 +41,8 @@ end
 methods.AddChildToCanvas, methods.AddChildToVerticalBox, methods.AddChildToHorizontalBox =
     methods.AddChild, methods.AddChild, methods.AddChild
 function methods:K2_GetActorLocation() return self.at end
+function methods:IsChecked() return self.checked == true end
+function methods:SetIsChecked(v) self.checked = v end
 function methods:IsPressed() return self.pressed == true end
 function methods:IsHovered() return true end
 
@@ -60,11 +62,16 @@ end
 local font = object("Font", "/Game/Fonts/Industry.Font_Industry")
 local function slateFont() return { FontObject = font, TypefaceFontName = FName("Book"), Size = 1 } end
 local editBox
+local IMAGES = { "UncheckedImage", "UncheckedHoveredImage", "UncheckedPressedImage", "CheckedImage", "CheckedHoveredImage", "CheckedPressedImage" }
 StaticConstructObject = function(cls, outer)
     local o = object(cls.name, nil, { outer = outer, Font = slateFont(), Text = FText("") })
     if cls.name == "MultiLineEditableText" then
         o.WidgetStyle = { Font = slateFont(), ColorAndOpacity = { SpecifiedColor = {} } }
         editBox = o
+    end
+    if cls.name == "CheckBox" then
+        o.WidgetStyle = {}
+        for _, name in ipairs(IMAGES) do o.WidgetStyle[name] = {} end
     end
     return o
 end
@@ -84,13 +91,15 @@ object("Function", SIGN)
 local CHAT = "/Script/Icarus.IcarusPlayerController:ServerSendChatMessage"
 object("Function", CHAT)
 local function param(v) return { get = function() return v end } end
+local model = object("BP_Exotic_Delivery_Interface_C", "/Game/BP/Objects/World/Items/Deployables/MissionCommunication/"
+    .. "BP_Exotic_Delivery_Interface.Default__BP_Exotic_Delivery_Interface_C")
 local exchange = object("BP_Exotic_Delivery_Interface_C", nil, { at = { X = 1, Y = 2, Z = 3 } })
 local world = object("World", nil, { GameState = { ReplicatedActiveProspect = { ProspectID = FText("Test") } } })
 local writes = 0
 
 -- A player's controller. Requests and answers arrive a little later, as on a real server.
 local function player(onMessage)
-    local proxy, pc = object("Proxy"), object("PC", nil, { world = world })
+    local proxy, pc = object("Proxy"), object("PC", nil, { world = world, Pawn = object("Pawn"), bShowMouseCursor = false })
     pc.BP_NetworkProxyComponent = proxy
     pc.HasAuthority = function() return true end
     proxy.GetOwner = function() return pc end
@@ -115,11 +124,16 @@ EngineTickAvailable = true
 local startServer
 LoopInGameThreadWithDelay = function(_, fn) startServer = fn end
 LoopInGameThreadAfterFrames = function(_, fn) tick = fn end
-Key = { ESCAPE = 1 }
-RegisterKeyBind = function(_, fn) escape = fn end
-dofile("IcarusVanillaPlus_OrbitalNotepad/Scripts/main.lua")
-local folder = os.tmpname(); os.remove(folder); os.execute("mkdir -p " .. folder .. "/Mod")
-require("store").folder = folder .. "/Mod"
+Key = { ESCAPE = 1, F6 = 6 }
+local keys = {}
+RegisterKeyBind = function(key, fn) keys[key] = fn end
+-- The mod runs from a copy, because it writes its files beside its own folder.
+local folder = os.tmpname(); os.remove(folder)
+os.execute("mkdir -p " .. folder .. " && cp -r IcarusVanillaPlus_OrbitalNotepad " .. folder)
+dofile(folder .. "/IcarusVanillaPlus_OrbitalNotepad/Scripts/main.lua")
+escape = keys[1]
+local MINE, EVERYONE = folder .. "/IcarusVanillaPlus_OrbitalNotepad_my_list_Test.txt", folder .. "/IcarusVanillaPlus_OrbitalNotepad_list_Test.txt"
+local function read(name) local f = io.open(name, "rb"); if not f then return nil end; local t = f:read("a"); f:close(); return (t:gsub("^version %d+\n", "")) end
 local Protocol = require("protocol")
 
 local function run(seconds) for _ = 1, seconds * 20 do time = time + 0.05; startServer(); tick(); local q = queue; queue = {}; for _, fn in ipairs(q) do fn() end end end
@@ -127,7 +141,38 @@ local function click(b) b.ImageButton.pressed = true; run(0.1); b.ImageButton.pr
 local function check(ok, what) if not ok then error(what .. "\n" .. table.concat(logged), 2) end end
 local function typed() return editBox.Text:ToString() end
 
-run(1)
+local function each(class, fn) for _, o in pairs(objects) do if o.class_ == class then local r = fn(o); if r then return r end end end end
+-- Whether a text is on screen: nothing around it is collapsed, and its widget is in the viewport.
+local function visible(w)
+    while w do
+        if w.vis == 1 or w.vis == 2 then return false end
+        if w.parent then w = w.parent else break end
+    end
+    local tree = w.outer
+    return tree and tree.outer and tree.outer.viewport == true and tree.outer.vis ~= 1
+end
+local function sees(text) return each("TextBlock", function(o) return o.Text:ToString() == text and visible(o) end) or false end
+
+-- A friend with the mod, seen from the server.
+local friendSees, heard = nil, 0
+local friend = player(function(_, text) friendSees = Protocol.unpackAnswer(text:get():ToString()); heard = heard + 1 end)
+local function friendAsks(text)
+    friend.BP_NetworkProxyComponent:Proxy_UpdateSignText(FText(Protocol.packRequest(9, friendSees and friendSees.rev or 0, text)), {}, exchange, {})
+    run(0.2)
+    return friendSees.text
+end
+
+-- In a new world the mod asks by itself a few times, then leaves a server without the mod alone.
+local asked = 0
+local realSend = pc.BP_NetworkProxyComponent.Proxy_UpdateSignText
+pc.BP_NetworkProxyComponent.Proxy_UpdateSignText = function(self, text, color, target, icon)
+    asked = asked + 1
+    check(target:IsValid(), "aimed at something")
+    return realSend(self, text, color, target, icon)
+end
+serverOn = false; run(120)
+check(asked == 6, "asks 6 times, not " .. asked)
+
 local screen = object("UMG_Exotic_Transport_Interface_C", nil, { viewport = true, LinkedActor = exchange })
 local tree = object("WidgetTree", nil, { outer = screen })
 local function gameButton() return object("UMG_BasicButton_2_C", nil, { ImageButton = object("Button"), Width = 400, Height = 75, Text_Size = 24 }) end
@@ -142,7 +187,6 @@ for _, b in ipairs({ screen.Return, screen.EquipmentPanelToggleButton }) do
     row:AddChild(box).Padding = { Left = 0, Top = 0, Right = 0, Bottom = 0 }
 end
 screen.EquipmentPanels = object("Overlay", nil, { outer = tree, visible = false })
-serverOn = false
 announce(screen)
 run(1)
 check(#row.children == 3, "one button added, once")
@@ -151,63 +195,103 @@ local button = made[1]
 check(button.Text:ToString() == "TO-DO LIST", "button text")
 
 
--- A friend with the mod, seen from the server.
-local friendSees
-local friend = player(function(_, text) friendSees = Protocol.unpackAnswer(text:get():ToString()) end)
-local function friendAsks(text)
-    friend.BP_NetworkProxyComponent:Proxy_UpdateSignText(FText(Protocol.packRequest(9, friendSees and friendSees.rev or 0, text)), {}, exchange, {})
-    run(0.2)
-    return friendSees.text
+pc.bShowMouseCursor = true
+local function act(b) click(b); run(0.5) end
+local function named(text) for i = #made, 1, -1 do if made[i].Text:ToString() == text then return made[i] end end end
+local function press(text) act(named(text)) end
+local function type(text) editBox.Text = FText(text); run(0.5) end
+-- Clicks the square in front of a task in the window.
+local function tickTask(text)
+    local box = each("CheckBox", function(o)
+        local label = o.children[1] and o.children[1].children[1].children[2]
+        return visible(o) and label.Text:ToString() == text and o
+    end)
+    check(box, "no such task to tick: " .. text)
+    box.checked = not box.checked
+    run(0.5)
 end
 
--- Without the mod on the server: it says so, and there is nothing to edit.
-local function windowText(text) for _, o in pairs(objects) do if o.class_ == "TextBlock" and o.Text:ToString():find(text, 1, true) then return true end end end
-click(button); run(1)
-check(windowText("Loading"), "waits for the server"); run(3)
-check(windowText("doesn't have"), "says that the server has no mod")
-check(#made == 3 and made[2].Height == 37.5 and made[2].Width == 120, "button size")
-click(made[2]); check(writes == 0, "nothing to save")
+-- Without the mod on the server: a player's own tasks work, and the window says why the rest doesn't.
+act(button)
+check(sees("Loading..."), "waits for the server"); run(3)
+check(sees("This server doesn't have the Orbital Notepad mod, so only your own tasks work here."), "says that the server has no mod")
+check(named("ADD FOR ME").Height == 37.5 and named("ADD FOR ME").Width == 120, "button size")
+check(named("ADD FOR EVERYONE").vis == 1, "nothing to add to")
+type("feed the wolf\r\n")
+check(typed() == "" and sees("feed the wolf"), "Enter adds a task"); check(read(MINE) == "[ ] feed the wolf", "kept on this PC")
+check(writes == 0, "own tasks are not sent")
+
 serverOn = true; run(2)
-check(table.concat(logged):find("status: saved"), "opens the list once the server answers")
-check(typed() == "", "an empty list")
-local save, close = made[#made - 1], made[#made]
+check(named("ADD FOR EVERYONE").vis == 0, "works once the server answers")
+check(sees("Nothing yet. All players see these tasks and can tick them."), "an empty list")
+type("repair the roof"); check(writes == 0, "typing alone sends nothing")
+press("ADD FOR EVERYONE")
+check(friendAsks(nil) == "[ ] repair the roof" and typed() == "", "sent to the server")
+check(read(EVERYONE) == "[ ] repair the roof" and read(MINE) == "[ ] feed the wolf", "two files")
 
-editBox.Text = FText("wood\r\nstone"); run(0.5)
-check(writes == 0, "typing alone sends nothing")
-friendAsks(nil); friendAsks("from a friend"); run(2)
-check(typed() == "wood\r\nstone", "typing is not replaced")
-click(save); run(1)
-check(friendAsks(nil) == "wood\nstone\nfrom a friend", "both kept")
-check(typed() == "wood\nstone\nfrom a friend", "shows the result")
-friendAsks("all done"); run(2)
-check(typed() == "all done", "follows others")
+-- The friend adds a task while the player types: it shows up, and the typing stays.
+type("half a ta"); friendAsks("[ ] repair the roof\n[ ] mine iron"); run(0.5)
+check(sees("mine iron") and typed() == "half a ta", "a friend's task shows up")
+press("CLOSE"); act(button); check(typed() == "half a ta", "typing is kept while the window is closed")
+type(("x"):rep(121)); press("ADD FOR ME"); check(sees("That task is too long. Use up to 120 characters.") and #typed() == 121, "too long")
+type("")
 
--- The friend saves at the same moment: the server refuses the later one, which then combines.
-editBox.Text = FText("all done\nmine"); friend.BP_NetworkProxyComponent:Proxy_UpdateSignText(
-    FText(Protocol.packRequest(9, friendSees.rev, "all done\ntheirs")), {}, exchange, {})
-save.ImageButton.pressed = true; tick(); save.ImageButton.pressed = false; tick(); run(4)
-check(friendAsks(nil) == "all done\nmine\ntheirs", "simultaneous saves are combined")
+-- On the screen while playing.
+press("CLOSE"); screen.viewport = false; run(0.5)
+check(not sees("feed the wolf"), "hidden in menus")
+pc.bShowMouseCursor = false; run(0.5)
+check(sees("feed the wolf") and sees("repair the roof") and sees("mine iron"), "all open tasks on the screen")
+keys[6](); run(0.5); check(not sees("feed the wolf") and not sees("TO-DO LIST"), "F6 hides them")
+keys[6](); run(0.5); check(sees("feed the wolf"), "F6 shows them again")
+local pawn = pc.Pawn; pc.Pawn = nil; run(0.5); check(not sees("feed the wolf"), "hidden while dead"); pc.Pawn = pawn; run(0.5)
+-- A change from someone else arrives without asking.
+asked = 0; friendAsks("[x] repair the roof\n[ ] mine iron"); run(0.5)
+check(asked <= 1 and not sees("repair the roof") and sees("mine iron"), "a task ticked by a friend leaves the screen")
 
-editBox.Text = FText("typed last"); click(close); run(0.5)
-check(friendAsks(nil) == "typed last", "close saves")
-click(button); check(typed() == "typed last", "opens again at once")
-editBox.Text = FText("esc"); escape(); run(0.5)
-check(friendAsks(nil) == "esc", "Esc saves")
-click(button); run(0.5); editBox.Text = FText("walked away"); screen.viewport = false; run(0.5)
-check(friendAsks(nil) == "walked away", "closing the exchange saves")
+-- Ticking, for both kinds. It clears a task for all players.
+pc.bShowMouseCursor = true; screen.viewport = true; run(1); act(button)
+heard = 0; tickTask("mine iron")
+check(heard >= 1 and friendSees.text == "[x] repair the roof\n[x] mine iron", "the friend is told at once")
+tickTask("feed the wolf"); check(read(MINE) == "[x] feed the wolf", "own task ticked")
+check(sees("mine iron") and sees("feed the wolf"), "ticked tasks stay in the window")
+tickTask("mine iron"); check(friendAsks(nil) == "[x] repair the roof\n[ ] mine iron", "unticked"); tickTask("mine iron")
+escape(); run(0.5); screen.viewport = false; pc.bShowMouseCursor = false; run(0.5)
+check(not sees("TO-DO LIST"), "nothing left, so nothing on the screen")
+pc.bShowMouseCursor = true; screen.viewport = true; run(1); act(button)
+press("REMOVE TICKED"); check(friendAsks(nil) == "" and read(MINE) == "", "ticked tasks removed")
+check(sees("Nothing yet. Only you see these tasks."), "empty again")
+
+-- Both change the list at the same moment: the server refuses the later one, which then combines.
+friendAsks("[ ] a\n[ ] b"); run(0.5)
+friend.BP_NetworkProxyComponent:Proxy_UpdateSignText(FText(Protocol.packRequest(9, friendSees.rev, "[x] a\n[ ] b")), {}, exchange, {})
+tickTask("b"); run(4)
+check(friendAsks(nil) == "[x] a\n[x] b", "both ticks count")
+
+-- A server that stops answering: the change is kept, and sent again later.
+serverOn = false; type("later\n"); type("wood"); press("ADD FOR EVERYONE"); run(14)
+check(table.concat(logged):find("status: failed"), "says so"); serverOn = true; run(12)
+check(friendAsks(nil) == "[x] a\n[x] b\n[ ] wood", "saved after all")
+
+-- A full list.
+local lots = {}
+for i = 1, 19 do lots[i] = "[ ] " .. i .. ("y"):rep(98) end
+friendAsks(table.concat(lots, "\n")); run(0.5)
+type(("z"):rep(100)); press("ADD FOR EVERYONE")
+check(sees("This list is full. Remove ticked tasks first.") and #typed() == 100, "full"); type("")
+friendAsks("[x] old\n[ ] wood"); run(0.5)
+
 -- A real sign is left alone.
 friend.BP_NetworkProxyComponent:Proxy_UpdateSignText(FText("Iron"), {}, object("BP_Wood_Wall_Sign_C"), {}); run(0.2)
-check(friendAsks(nil) == "walked away", "a sign changes nothing")
+check(friendAsks(nil) == "[x] old\n[ ] wood", "a sign changes nothing")
 
 -- The row disappears when a pod has landed: a separate button takes over, and leaves again.
-screen.viewport = true; row.visible = false; run(0.5)
-click(made[#made]); run(0.5)
-check(typed() == "walked away", "the separate button opens the list")
-click(made[#made]); run(0.5)
+press("CLOSE"); row.visible = false; run(1)
+act(made[#made]); check(sees("REMOVE TICKED") or sees("FOR EVERYONE"), "the separate button opens the list")
+press("CLOSE")
 local count = #made
 screen.EquipmentPanels.visible = true; run(0.5); check(#made <= count + 1, "one separate button at most")
 screen.EquipmentPanels.visible = false; row.visible = true; run(0.5)
-click(button); run(0.5); check(typed() == "walked away", "back to the button in the row")
+act(button); check(sees("wood"), "back to the button in the row")
 -- !todo in chat, from a player without the mod. Other chat gets no answer.
 local chat = {}
 local guest = object("PC", nil, { world = world })
@@ -220,15 +304,28 @@ local function say(text)
     after[CHAT](param(guest), param(FText(text)))
     return table.concat(chat, "|")
 end
-check(say("!todo") == "<!todo>|To-do list:|walked away", "!todo answers after the command")
+check(say("!todo") == "<!todo>|To-do list:|wood", "!todo answers after the command")
 check(say("what is !todo") == "<what is !todo>", "other chat is left alone")
 guest.HasAuthority = function() return false end
 check(say("!todo") == "<!todo>", "a player's PC doesn't answer for the server")
 
 -- A second exchange in the prospect opens the same list.
-click(made[#made]); run(0.5)
-screen.LinkedActor = object("BP_Exotic_Delivery_Interface_C"); click(button); run(0.5)
-check(typed() == "walked away", "one list for the whole prospect")
+press("CLOSE")
+screen.LinkedActor = object("BP_Exotic_Delivery_Interface_C"); act(button)
+check(sees("wood"), "one list for the whole prospect")
+
+-- More tasks than fit on the screen.
+press("CLOSE"); screen.viewport = false; pc.bShowMouseCursor = false
+friendAsks("[ ] 1\n[ ] 2\n[ ] 3\n[ ] 4\n[ ] 5\n[ ] 6\n[ ] 7\n[ ] 8\n[ ] 9"); run(0.5)
+check(sees("later") and sees("7") and not sees("8") and sees("+2 more"), "the rest is counted")
+
+-- The game takes every widget off the screen when the world changes.
+local function travel(to) world, pc.world = to, to; for _, o in pairs(objects) do o.viewport = false end; run(6) end
+-- Another prospect has its own lists, and the first ones are still there after coming back.
+local first = world
+travel(object("World", nil, { GameState = { ReplicatedActiveProspect = { ProspectID = FText("Other") } } })); check(not sees("later") and not sees("1"), "nothing from the last prospect")
+travel(first); check(sees("later") and sees("1"), "back again, without opening an exchange")
+
 objects = { [pc.path_] = pc }; run(0.5)
 check(not table.concat(logged):find("error"), "no errors")
 os.execute("rm -r " .. folder)
