@@ -173,6 +173,7 @@ Look in `...\Win64\ue4ss\UE4SS.log` for lines starting with `[IcarusVanillaPlus_
 | --- | --- |
 | `Scripts/main.lua` | Entry point: connects the parts below |
 | `Scripts/renamed.lua` | Keeps the mod from running twice while a copy under its earlier name is still turned on |
+| `Scripts/bar.lua` | Tells the optional Icarus Vanilla+ icon bar when to light this mod's icon |
 | `Scripts/exchange.lua` | Finds the open exchange screen and adds the button |
 | `Scripts/window.lua` | The window with the list |
 | `Scripts/hud.lua` | The open tasks on the screen |

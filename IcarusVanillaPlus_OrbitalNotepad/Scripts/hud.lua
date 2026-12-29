@@ -125,6 +125,8 @@ function Hud.show(pc, mine, everyone, stamp, place, key)
     if not ui.shown then ui.shown = true; ui.widget:SetVisibility(VIS_HIT_TEST_INVISIBLE) end
 end
 
+function Hud.isShown() return ui ~= nil and ui.shown == true end
+
 function Hud.hide()
     if not ui or not ui.shown then return end
     ui.shown = false

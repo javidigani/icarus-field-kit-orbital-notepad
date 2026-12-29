@@ -29,6 +29,7 @@ local Store = require("store")
 local Exchange = require("exchange")
 local Window = require("window")
 local Hud = require("hud")
+local Bar = require("bar")
 local Options = require("options")
 local UI = require("ui")
 
@@ -293,6 +294,7 @@ local function safeTick()
     err = not ok and tostring(err) or nil
     if err and err ~= lastError then log("error: " .. err) end
     lastError = err
+    Bar.tell(cfg.HUD and cfg.KEY or "", Hud.isShown())
 end
 
 Client.start()
