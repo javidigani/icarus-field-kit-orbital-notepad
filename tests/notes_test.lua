@@ -5,7 +5,9 @@ local Notes = require("notes")
 local function eq(got, want, what)
     if got ~= want then error(what .. ": got " .. tostring(got) .. ", want " .. tostring(want), 2) end
 end
-local function merge(b, m, t) return Notes.merge(b, m, t) end
+-- Without the squares, to keep these short. tasks_test.lua has the ones about ticking.
+local function plain(text) return (text:gsub("%[ %] ", "")) end
+local function merge(b, m, t) return plain(Notes.merge(b, m, t)) end
 
 eq(merge("a", "b", "a"), "b", "only mine")
 eq(merge("a", "a", "b"), "b", "only theirs")
@@ -42,8 +44,8 @@ eq(#sent, Notes.MAX_TRIES, "gives up"); eq(n:status(), "failed", "says so"); eq(
 sent, n = {}, Notes.new("a")
 n.draft = "a\nmine"; n:update("a\ntheirs", 0, send)
 eq(n:status(), "changed_by_other", "told"); eq(n.draft, "a\nmine", "typing kept")
-n:save(1, send); eq(sent[1], "a\nmine\ntheirs", "combined")
-n:update("a\nother", 4, send); eq(sent[2], "a\nmine\nother", "their latest text decides, mine is added back")
+n:save(1, send); eq(plain(sent[1]), "a\nmine\ntheirs", "combined")
+n:update("a\nother", 4, send); eq(plain(sent[2]), "a\nmine\nother", "their latest text decides, mine is added back")
 
 -- Too long, and following others.
 n = Notes.new("a"); n:update("b", 0, send); eq(n.draft, "b", "follows others")

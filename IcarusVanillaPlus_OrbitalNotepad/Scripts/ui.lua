@@ -15,7 +15,8 @@ function UI.color(r, g, b, a) return { R = linear(r), G = linear(g), B = linear(
 
 -- The colours of the exchange screen: a sage green title, near-black, cream, and amber.
 UI.SAGE, UI.AMBER, UI.INK = UI.color(164, 179, 136), UI.color(252, 184, 38), UI.color(20, 18, 14)
-UI.BACK, UI.ROW = UI.color(20, 20, 20), UI.color(48, 48, 46)
+UI.BACK, UI.ROW, UI.GLASS = UI.color(20, 20, 20), UI.color(48, 48, 46), UI.color(20, 20, 20, 0.8)
+UI.SHADE = UI.color(0, 0, 0, 0.5)
 UI.CREAM, UI.MUTED, UI.RED = UI.color(222, 224, 190), UI.color(150, 150, 130), UI.color(235, 90, 60)
 
 UI.CENTER = 2               -- EVerticalAlignment and EHorizontalAlignment

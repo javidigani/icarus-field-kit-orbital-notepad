@@ -1,7 +1,8 @@
 -- The !todo command: a player types it in the game's chat, and the server answers that player
--- with the list, as chat messages. It needs the mod only on the server.
+-- with the open tasks for everyone, as chat messages. It needs the mod only on the server.
 
 local Store = require("store")
+local Tasks = require("tasks")
 local UI = require("ui")
 
 local Chat = { log = function(_) end, PAGE_LINES = 10 }
@@ -15,13 +16,10 @@ function Chat.parse(message)
     return page and math.max(1, math.tointeger(tonumber(page)) or 1)
 end
 
--- The chat messages that show one page of a list. Empty lines are left out.
+-- The chat messages that show one page of the open tasks.
 function Chat.answer(text, page)
-    local lines = {}
-    for line in text:gmatch("[^\r\n]+") do
-        if line:find("%S") then lines[#lines + 1] = line end
-    end
-    if #lines == 0 then return { "The to-do list is empty." } end
+    local lines = Tasks.open(text)
+    if #lines == 0 then return { "There is nothing left to do on the to-do list." } end
     local pages = (#lines + Chat.PAGE_LINES - 1) // Chat.PAGE_LINES
     page = math.min(page, pages)
     local head = "To-do list"
@@ -48,7 +46,7 @@ local function after(context)
         local controller = context:get()
         -- On a player's PC the same function only passes the message on to the server.
         if not valid(controller) or not controller:HasAuthority() then return end
-        local read, list = pcall(function() return Store.get(UI.prospect(controller)) end)
+        local read, list = pcall(function() return Store.everyone:get(UI.prospect(controller)) end)
         if not read then Chat.log("error: " .. tostring(list)) end
         local messages = read and Chat.answer(list.text, page) or { "The to-do list can't be read right now." }
         for _, line in ipairs(messages) do controller:ClientReceiveServerMessage(line) end

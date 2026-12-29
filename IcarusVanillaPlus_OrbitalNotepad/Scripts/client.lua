@@ -14,22 +14,29 @@ function Client.forget() shared, ticket = nil, ticket + 1 end
 -- The text of the list, or nil before the first answer. A server without the mod never answers.
 function Client.text() return shared and shared.text end
 
--- path: any exchange in the prospect, because the request needs one to aim at.
+-- The request needs an exchange to aim at. While the player isn't at one, that is the model object
+-- that the game makes every exchange from. It has the same path on the server.
+local MODEL = "/Game/BP/Objects/World/Items/Deployables/MissionCommunication/"
+    .. "BP_Exotic_Delivery_Interface.Default__BP_Exotic_Delivery_Interface_C"
+
+-- path: the exchange whose screen is open, or nil. Returns false when nothing could be sent.
 local function send(pc, path, text)
-    local exchange = StaticFindObject(path)
-    if not UI.valid(exchange) then return end
+    local exchange = path and StaticFindObject(path)
+    if not UI.valid(exchange) then exchange = StaticFindObject(MODEL) end
+    if not UI.valid(exchange) then return false end
     local message = Protocol.packRequest(ticket, shared and shared.rev or 0, text)
     pc.BP_NetworkProxyComponent:Proxy_UpdateSignText(FText(message),
         { R = 1, G = 1, B = 1, A = 1 }, exchange, { RowName = FName("None"), DataTableName = FName("None") })
+    return true
 end
 
 -- Asks the server for the shared list.
-function Client.ask(pc, path) send(pc, path, nil) end
+function Client.ask(pc, path) return send(pc, path, nil) end
 
 -- Sends a new text for the list. Only possible after the first answer.
 function Client.save(pc, path, text)
-    send(pc, path, text)
-    Client.log("sent " .. #text .. " bytes, based on version " .. shared.rev)
+    local rev = shared.rev      -- alone or as the host, the answer comes before send() returns
+    if send(pc, path, text) then Client.log("sent " .. #text .. " bytes, based on version " .. rev) end
 end
 
 local function onMessage(_, message, kind)

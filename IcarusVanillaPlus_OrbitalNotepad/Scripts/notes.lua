@@ -1,8 +1,9 @@
--- The shared text and its unsaved changes. No game calls here, so it can be tested alone.
+-- The tasks for everyone, as text (tasks.lua), and the changes that are not saved yet. No game calls here, so it can be tested alone.
 -- The server refuses a write when another player changed the list first, so every write is
 -- checked against the server's next answer, combined with the other change and sent again.
 
 local Protocol = require("protocol")
+local Tasks = require("tasks")
 
 local Notes = {
     MAX_BYTES = Protocol.MAX_BYTES,
@@ -10,25 +11,16 @@ local Notes = {
     MAX_TRIES = 5,
 }
 
-local function lines(text)
-    local list = {}
-    if text == "" then return list end
-    for line in (text .. "\n"):gmatch("(.-)\n") do list[#list + 1] = line end
-    return list
-end
-
 local function counts(list)
     local n = {}
     for _, line in ipairs(list) do n[line] = (n[line] or 0) + 1 end
     return n
 end
 
--- Combines two edits of the same text, line by line: a line that either side removed is gone,
--- and a line that either side added is kept, after the line it followed.
-function Notes.merge(base, mine, theirs)
-    if theirs == base or theirs == mine then return mine end
-    if mine == base then return theirs end
-    local baseLines, myLines, result = lines(base), lines(mine), lines(theirs)
+-- Combines two changed copies of the same labels: a label that either side removed is gone,
+-- and a label that either side added is kept, after the one it followed. Changes `result`,
+-- which is their copy.
+local function combine(baseLines, myLines, result)
     local inBase, inMine, inTheirs = counts(baseLines), counts(myLines), counts(result)
 
     for line, n in pairs(inBase) do
@@ -58,7 +50,43 @@ function Notes.merge(base, mine, theirs)
             end
         end
     end
-    return table.concat(result, "\n")
+end
+
+local function labels(list)
+    local result = {}
+    for i, task in ipairs(list) do result[i] = task.label end
+    return result
+end
+
+-- Whether each task is ticked. Tasks with the same label are told apart by their order.
+local function ticks(list)
+    local seen, done = {}, {}
+    for _, task in ipairs(list) do
+        seen[task.label] = (seen[task.label] or 0) + 1
+        done[task.label .. "\n" .. seen[task.label]] = task.done
+    end
+    return done
+end
+
+-- Combines two changed copies of the same list. Someone who ticked or unticked a task has the
+-- say about it, and a task that someone else didn't touch stays as it is.
+function Notes.merge(base, mine, theirs)
+    if theirs == base or theirs == mine then return mine end
+    if mine == base then return theirs end
+    local baseList, myList, theirList = Tasks.parse(base), Tasks.parse(mine), Tasks.parse(theirs)
+    local result = labels(theirList)
+    combine(labels(baseList), labels(myList), result)
+
+    local before, my, their = ticks(baseList), ticks(myList), ticks(theirList)
+    local seen, list = {}, {}
+    for i, label in ipairs(result) do
+        seen[label] = (seen[label] or 0) + 1
+        local key = label .. "\n" .. seen[label]
+        local done = their[key]
+        if done == nil or (my[key] ~= nil and my[key] ~= before[key]) then done = my[key] end
+        list[i] = { label = label, done = done == true }
+    end
+    return Tasks.write(list)
 end
 
 local Note = {}

@@ -13,13 +13,38 @@ local EXCHANGES = { BP_Exotic_Delivery_Interface_C = true, BP_Advanced_Exotic_De
 local valid = UI.valid
 local hooked = false
 
-local function answer(controller, request)
-    local prospect = UI.prospect(controller)
-    local list = Store.get(prospect)
-    if request.text and #request.text <= Protocol.MAX_BYTES and Store.set(prospect, request.rev, request.text) then
-        Server.log("list changed, version " .. list.rev .. ", " .. #list.text .. " bytes")
+-- Players who have asked for the list: { prospect, ticket } by the path of their controller. They
+-- have the mod, so they are told about every change without asking again.
+local players = {}
+
+local function tell(controller, ticket, list)
+    controller:ClientMessage(Protocol.packAnswer(ticket, list.rev, list.text), FName(Protocol.NAME), 0)
+end
+
+local function tellOthers(sender, prospect, list)
+    local gone = {}
+    for path, player in pairs(players) do
+        local controller = StaticFindObject(path)
+        if not valid(controller) then
+            gone[#gone + 1] = path
+        elseif path ~= sender and player.prospect == prospect then
+            tell(controller, player.ticket, list)
+        end
     end
-    controller:ClientMessage(Protocol.packAnswer(request.ticket, list.rev, list.text), FName(Protocol.NAME), 0)
+    for _, path in ipairs(gone) do players[path] = nil end
+end
+
+local function answer(controller, request)
+    local prospect, path = UI.prospect(controller), UI.pathOf(controller)
+    local list = Store.everyone:get(prospect)
+    players[path] = { prospect = prospect, ticket = request.ticket }
+    local changed = request.text and #request.text <= Protocol.MAX_BYTES
+        and Store.everyone:set(prospect, request.rev, request.text)
+    tell(controller, request.ticket, list)
+    if changed then
+        Server.log("list changed, version " .. list.rev .. ", " .. #list.text .. " bytes")
+        tellOthers(path, prospect, list)
+    end
 end
 
 local lastError = nil
