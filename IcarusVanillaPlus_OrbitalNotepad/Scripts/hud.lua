@@ -1,5 +1,5 @@
 -- The open tasks on the player's screen while they play. It never takes mouse clicks. It sits at
--- the right edge, under the place of the upkeep board and above the game's item prompts.
+-- the right edge, just under the game's own lines with the weather and the region.
 
 local UI = require("ui")
 

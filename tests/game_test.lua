@@ -162,6 +162,12 @@ local function friendAsks(text)
     return friendSees.text
 end
 
+-- On the title screen there is a pawn, but no prospect and nothing to send a request with.
+local real, realProxy = world, pc.BP_NetworkProxyComponent
+pc.world, pc.BP_NetworkProxyComponent = object("World", nil, { GameState = {} }), object("Trivial")
+run(10); check(not table.concat(logged):find("error"), "quiet on the title screen")
+pc.world, pc.BP_NetworkProxyComponent = real, realProxy
+
 -- In a new world the mod asks by itself a few times, then leaves a server without the mod alone.
 local asked = 0
 local realSend = pc.BP_NetworkProxyComponent.Proxy_UpdateSignText

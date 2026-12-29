@@ -16,7 +16,7 @@ local OPTIONS = {
     { "KEY", "F6", "The key that hides and shows the tasks on the screen: F1-F12 or a letter (UE4SS opens its console with F10)" },
     { "MAX_ROWS", 8, "Most tasks shown on the screen at once; the rest is counted as \"+N more\"" },
     { "LEFT", false, "true shows the tasks at the left edge of the screen instead of the right" },
-    { "TOP", 58, "How far down the tasks start, in percent of the screen's height" },
+    { "TOP", 24, "How far down the tasks start, in percent of the screen's height" },
 }
 
 local Tracker = require("tracker")
@@ -81,8 +81,8 @@ local lastStatus = nil
 local function sender(pc) return function(text) Client.save(pc, exchange, text) end end
 
 local function ask(pc, now, wait)
-    if Client.ask(pc, exchange) then asks = asks + 1 end
     nextAsk = now + wait
+    if Client.ask(pc, exchange) then asks = asks + 1 end
 end
 
 -- The player's own list, or nil. A damaged file is only reported once.
@@ -273,7 +273,8 @@ local function tick()
         openWindow(pc, screen, now)
     elseif now >= nextSlow then
         nextSlow = now + SLOW_SECONDS
-        if now >= nextAsk and valid(pc.Pawn) then
+        -- On the title screen and while loading there is no prospect to ask about yet.
+        if now >= nextAsk and valid(pc.Pawn) and pcall(UI.prospect, pc) then
             if Client.text() then
                 ask(pc, now, CHECK_SECONDS)
             elseif asks < FIRST_ASKS then

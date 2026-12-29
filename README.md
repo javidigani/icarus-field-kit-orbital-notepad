@@ -116,9 +116,9 @@ A rented server works only if the host lets you upload `.dll` files.
 
 ### On the screen
 
-Open tasks show at the right edge, yours first and then the ones for everyone. A ticked task leaves the screen at once, for all players if it was for everyone. The tasks are hidden in menus, and when there are none left.
+Open tasks show at the right edge, just under the weather and region, yours first and then the ones for everyone. A ticked task leaves the screen at once, for all players if it was for everyone. The tasks are hidden in menus, and when there are none left.
 
-If there are more than 8 open tasks, the rest is counted as "+2 more". The large power and water graph of the Network Graph mod can cover the tasks while it is open.
+If there are more than 8 open tasks, the rest is counted as "+2 more". The Network Graph and Upkeep Board mods use the same side of the screen, so their panels can overlap the tasks while they are open.
 
 ### Settings
 
@@ -130,7 +130,7 @@ They are in `ue4ss\Mods\IcarusVanillaPlus_OrbitalNotepad_settings.txt`, which is
 | `KEY` | `F6` | The key that hides and shows the tasks |
 | `MAX_ROWS` | `8` | Most tasks shown on the screen at once |
 | `LEFT` | `false` | `true` shows the tasks at the left edge |
-| `TOP` | `58` | How far down the tasks start, in percent of the screen's height |
+| `TOP` | `24` | How far down the tasks start, in percent of the screen's height |
 
 ### The chat command
 
@@ -188,7 +188,7 @@ Look in `...\Win64\ue4ss\UE4SS.log` for lines starting with `[IcarusVanillaPlus_
 | `tests/` | Tests against a stand-in for the game: `pip install lupa`, then `python tests/run.py` |
 | `docs/` | Interactive simulation of the list and the chat command, see [docs/README.md](docs/README.md) |
 
-Made for Icarus 3.1.1 and UE4SS v4.0.0. The task list and the tasks on the screen have only been tested against a stand-in for the game so far. The version before it, with one shared text box, was tested in the game on a PC that is its own server: the button, typing, saving, reading the list again after a restart, and `!todo`.
+Made for Icarus 3.1.1 and UE4SS v4.0.0. In the game, the tasks for everyone have been seen on the screen on a PC that is its own server. Adding and ticking tasks has only been tested against a stand-in for the game so far. The version before it, with one shared text box, was tested in the game on a PC that is its own server: the button, typing, saving, reading the list again after a restart, and `!todo`.
 
 ## How does this mod control performance impact and lag?
 
