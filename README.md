@@ -21,7 +21,7 @@ The mod manager is the easiest way to install the Vanilla+ mods and turn them on
 
 1. Download the `IcarusVanillaPlus` zip from the manager's [releases page](https://github.com/javidigani/icarus-vanilla-plus-mod-manager/releases), extract it anywhere, and open `Icarus Vanilla+ Mod Manager.exe`. Windows may warn about an unknown publisher, because the app isn't signed. To open it anyway, choose **More info**, then **Run anyway**.
 2. Confirm the Icarus folder it finds, or choose the folder yourself.
-3. Close Icarus. If the manager offers to install UE4SS, do that first. Then press **Install** for **Orbital Notepad**. Each mod has its own on/off switch.
+3. Close Icarus. If the manager offers to install UE4SS, do that first. Then turn on **Orbital Notepad** with its switch. The first time, that also installs it.
 
 The manager looks after the mods on a player's PC. For a dedicated server, use the steps under [Dedicated server](#dedicated-server).
 
