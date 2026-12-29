@@ -188,7 +188,7 @@ Look in `...\Win64\ue4ss\UE4SS.log` for lines starting with `[IcarusVanillaPlus_
 | `tests/` | Tests against a stand-in for the game: `pip install lupa`, then `python tests/run.py` |
 | `docs/` | Interactive simulation of the list and the chat command, see [docs/README.md](docs/README.md) |
 
-Made for Icarus 3.1.1 and UE4SS v4.0.0. In the game, the tasks for everyone have been seen on the screen on a PC that is its own server. Adding and ticking tasks has only been tested against a stand-in for the game so far. The version before it, with one shared text box, was tested in the game on a PC that is its own server: the button, typing, saving, reading the list again after a restart, and `!todo`.
+Tested with Icarus 3.1.1 and UE4SS v4.0.0 on a PC that is its own server: the tasks on the screen, **F6**, adding a task for yourself, ticking and removing tasks for everyone, reading the lists again after a restart, and `!todo` in an earlier version. A dedicated server, two players at once, a server without the mod, and lists too long for the screen or the chat have only been tested against a stand-in for the game.
 
 ## How does this mod control performance impact and lag?
 
