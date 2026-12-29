@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Orbital notepad simulation</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oxanium:wght@400;600&family=Saira:wght@300;400;600&display=swap">
+<style>
+:root{--ground:#241a4a;--shade:#33276a}
+:root{color-scheme:dark;--amber:#fcb826;--sage:#a4b388;--ink:#dee0be;--mute:#a9a992;--back:#141414;--row:#30302e;--line:#5a5c4e;--red:#ee543a;--green:#78c85a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--ground);color:var(--ink);font:300 17px/1.5 Saira,"Segoe UI",system-ui,sans-serif;overflow-x:clip}
+main{max-width:1240px;margin:auto;padding:26px max(16px,2vw) 44px}
+h1,h2,h3,.bar,.btn{font-family:Oxanium,Saira,system-ui,sans-serif}
+h1{font-size:36px;line-height:1.05;margin:0 0 8px;font-weight:600;color:#fff}
+header p{margin:0 0 20px;max-width:68ch}
+a{color:var(--amber)}b,strong{font-weight:600}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.btn{min-height:44px;padding:8px 16px;background:var(--row);border:1px solid var(--line);color:var(--ink);font-size:16px;font-weight:600}
+.btn:hover{background:#4a4a44}.btn:disabled{opacity:.45;cursor:default}
+.btn.go,.btn[aria-pressed=true]{background:var(--amber);border-color:var(--amber);color:#14120e}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.bar{background:var(--amber);color:#14120e;font-weight:600;padding:5px 12px;display:flex;justify-content:space-between;gap:12px;align-items:baseline}
+.panel{background:var(--back);border:1px solid #40403e;padding:16px}
+.panel h2{margin:0 0 10px;font-size:19px;font-weight:600;color:#fff}
+.rules{margin-top:22px;background:var(--back);padding:20px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 32px}
+.rules h2{margin:0 0 3px;font-size:18px;font-weight:600;color:#fff}.rules p{margin:0}
+.note{margin:0;background:var(--shade);padding:12px 20px;font-size:15px}
+input[type=range],input[type=checkbox]{accent-color:var(--amber)}
+input[type=checkbox]{width:20px;height:20px;flex:none;margin:0}
+input[type=text],textarea{background:var(--row);border:1px solid var(--line);padding:8px 10px;font-size:16px;border-radius:0}
+@media(max-width:760px){.rules{grid-template-columns:minmax(0,1fr)}h1{font-size:31px}}
+#app{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:16px;align-items:start}
+.win{background:#131312;border:1px solid #57594c}
+.tab{background:var(--sage);color:#14120e;font:600 17px/1.2 Oxanium,sans-serif;padding:9px 14px 7px;clip-path:polygon(0 0,62% 0,65% 10px,100% 10px,100% 100%,0 100%)}
+.flat{background:var(--sage);color:#14120e;font:600 17px/1.2 Oxanium,sans-serif;padding:9px 14px 7px}
+#screen{position:relative;min-height:540px;display:flex;flex-direction:column;background:#131312 radial-gradient(#3a3c33 1px,#0000 1.5px) 0 0/44px 44px}
+#pod{margin:auto;width:min(86%,640px);text-align:center;padding:24px 0}
+#pod h3{margin:0 0 6px;text-align:left;font-size:16px;font-weight:400}
+.brk{border:1px solid #8b8f76;border-width:1px 1px 0;height:12px}.brk.b{border-width:0 1px 1px}
+#pod p{margin:70px 0;color:#fff}
+.x{min-height:46px;padding:8px 18px;border:1px solid #7f8a68;background:#30352b;color:var(--ink);font:400 16px Oxanium,sans-serif}
+.x:hover{background:#4a5340}.x.o{border-color:#b77f1c;background:#3d2c0c;color:var(--amber)}
+.x:disabled{cursor:default;opacity:.55}.x.new{box-shadow:0 0 0 2px var(--amber)}
+.three{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-bottom:22px}
+#pad{position:absolute;inset:58px 5% auto;box-shadow:0 18px 50px #000c}
+.body{padding:14px;background:#141414}
+textarea{display:block;width:100%;resize:vertical;border:0;background:var(--row);line-height:1.5;padding:10px 12px}
+#mine{height:300px}#theirs{height:150px}
+.foot{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}.foot span{flex:1 1 180px;font-size:15px;line-height:1.35}
+.side{display:grid;gap:16px}
+#chat{background:linear-gradient(#5a4c74cc,#3a3157cc)}
+#log{height:250px;overflow-y:auto;padding:12px 14px;line-height:1.45}
+#log p{margin:0;overflow-wrap:anywhere}#log .me{color:var(--red);font-weight:600}#log .sys{font-style:italic;color:#e2e0ec}
+#chat form{display:flex;gap:8px;padding:10px}#chat input{flex:1;background:#1a1630aa}
+.srv{margin:0;font-size:15px;color:var(--mute)}
+[hidden]{display:none!important}
+@media(max-width:860px){#app{grid-template-columns:minmax(0,1fr)}#pad{inset:52px 8px auto}}
+</style></head><body><main>
+<header><h1>Orbital notepad simulation</h1>
+<p>Press TO-DO LIST, write something and save it. Then change it as your friend, or ask for it in the chat with <b>!todo</b>.</p></header>
+<div id="app">
+<section class="win" aria-label="Your screen"><div class="tab">COMMUNICATION INTERFACE</div><div id="screen">
+<div id="pod"><h3>EXOTIC EXTRACTION DROP POD REQUEST</h3><div class="brk"></div><p>No Exotic Delivery ship Detected in Area.<br>Click button below to Radio in a Request.</p>
+<div class="three"><button class="x o" disabled>REQUEST</button><button class="x" disabled>REQUEST EQUIPMENT</button><button class="x new" id="open">TO-DO LIST</button></div><div class="brk b"></div></div>
+<div id="pad" class="win" role="dialog" aria-label="Shared to-do list" hidden><div class="flat">SHARED TO-DO LIST</div><div class="body"><textarea id="mine" aria-label="The list" placeholder="Write anything here, for example one job per line." spellcheck="false"></textarea>
+<div class="foot"><span id="s-mine" role="status"></span><button class="x" id="save">SAVE</button><button class="x" id="close">CLOSE</button></div></div></div>
+</div></section>
+<div class="side">
+<section class="win"><div class="flat">Your friend's notepad</div><div class="body"><textarea id="theirs" aria-label="Your friend's copy of the list" spellcheck="false"></textarea><div class="foot"><span id="s-theirs" role="status"></span><button class="x" id="fsave">SAVE</button></div></div></section>
+<section class="win" id="chat"><div id="log" aria-live="polite"></div><form id="f"><input type="text" id="say" maxlength="120" autocomplete="off" placeholder="[Enter] to type..." aria-label="Chat"><button class="x">Send</button></form></section>
+</div></div>
+<section class="rules">
+<div><h2>When two people edit at once</h2><p>Saving combines both versions line by line. A line that either of you added is kept, and a line that either of you removed is gone. Try it: type on both sides, then save both.</p></div>
+<div><h2>Closing saves too</h2><p>CLOSE, Esc, or walking away from the exchange all save the list. A list holds up to 2,000 characters.</p></div>
+<div><h2>Who can see it</h2><p>Every player with the mod sees the button on every Orbital Exchange. Players without it can still read the list with !todo, if the server has the mod. The chat never changes the list.</p></div>
+<div><h2>One list for each prospect</h2><p>The server keeps it in a small text file, so it's still there after a restart. Longer lists come 10 lines at a time: !todo 2 shows the next ones.</p></div>
+</section>
+<p class="note">Saving, combining, the status texts and the chat answers follow the mod's own code. The friend is you in a second window. The exchange screen is redrawn, not copied from the game, and the fonts are close matches. Code: <a href="https://github.com/javidigani/icarus-orbital-notepad">javidigani/icarus-orbital-notepad</a></p>
+</main>
+<script>{
+const $=id=>document.getElementById(id),MAX=2000,size=t=>new TextEncoder().encode(t).length;
+const lines=t=>t===''?[]:t.split('\n');
+const counts=l=>{const n=new Map;for(const x of l)n.set(x,(n.get(x)||0)+1);return n};
+// The same steps as Notes.merge in notes.lua.
+function merge(base,mine,theirs){
+ if(theirs===base||theirs===mine)return mine;
+ if(mine===base)return theirs;
+ const my=lines(mine),out=lines(theirs),B=counts(lines(base)),M=counts(my),T=counts(out);
+ for(const [line,n] of B){let gone=n-(M.get(line)||0);gone-=Math.max(0,n-(T.get(line)||0));
+  for(let i=out.length-1;i>=0&&gone>0;i--)if(out[i]===line){out.splice(i,1);gone--}}
+ const add=new Map;for(const [line,n] of M){const a=n-(B.get(line)||0);add.set(line,a-Math.max(0,(T.get(line)||0)-(B.get(line)||0)))}
+ let at=0;
+ for(const line of my){if((add.get(line)||0)>0){add.set(line,add.get(line)-1);out.splice(at,0,line);at++}
+  else for(let i=at;i<out.length;i++)if(out[i]===line){at=i+1;break}}
+ return out.join('\n')}
+// The !todo command, as in chat.lua.
+const PAGE=10;
+const parse=m=>{const t=m.toLowerCase();if(/^\s*!todo\s*$/.test(t))return 1;const n=t.match(/^\s*!todo\s+(\d+)\s*$/);return n?Math.max(1,+n[1]):0};
+function answer(text,page){const l=text.split('\n').filter(x=>/\S/.test(x));if(!l.length)return ['The to-do list is empty.'];
+ const pages=Math.ceil(l.length/PAGE);page=Math.min(page,pages);
+ let head='To-do list';if(pages>1)head+=`, page ${page} of ${pages}`;if(page<pages)head+=` (!todo ${page+1} for more)`;
+ return [head+':',...l.slice((page-1)*PAGE,page*PAGE)]}
+
+let shared='Refill the biofuel generator before the storm\nCave south of the lake: 2 iron veins left\nCarrots ready, plant pumpkins next\nNeed 40 epoxy for the fabricator';
+const STATUS={saved:['Saved. Everyone with the mod can see it here.','#a9a992'],unsaved:['Not saved yet. Saves when you close the list.','#dee0be'],changed:['Someone else changed the list. Saving combines both versions.','#fcb826'],saving:['Saving...','#dee0be']};
+const note=()=>({base:shared,draft:shared,busy:false});
+const N={mine:note(),theirs:note()};
+let isOpen=false;
+function status(k){const n=N[k],el=$('s-'+k);let s;
+ if(size(n.draft)>MAX)s=[`Too long to save: ${size(n.draft)} of ${MAX} characters.`,'#ee543a'];
+ else s=STATUS[n.busy?'saving':n.draft===n.base?'saved':shared!==n.base?'changed':'unsaved'];
+ if(el.textContent!==s[0])el.textContent=s[0];el.style.color=s[1]}
+function put(k){const t=$(k),v=N[k].draft;if(t.value!==v){const p=t.selectionStart;t.value=v;if(document.activeElement===t)t.setSelectionRange(p,p)}status(k)}
+// Takes over the server's list, unless there is unsaved text.
+function pull(k){const n=N[k];if(!n.busy&&n.draft===n.base&&shared!==n.base)n.base=n.draft=shared;put(k)}
+function save(k){const n=N[k];if(n.busy||n.draft===n.base||size(n.draft)>MAX)return;
+ const m=merge(n.base,n.draft,shared);n.base=shared;n.draft=m;put(k);
+ if(m===shared||size(m)>MAX)return status(k);
+ n.busy=true;status(k);
+ setTimeout(()=>{shared=merge(n.base,m,shared);n.base=shared;if(n.draft===m)n.draft=shared;n.busy=false;put(k)},350)}
+for(const k of['mine','theirs'])$(k).addEventListener('input',e=>{N[k].draft=e.target.value;status(k)});
+// The mod asks the server for changes every 1.5 seconds.
+setInterval(()=>{if(isOpen)pull('mine');pull('theirs')},1500);
+function show(on){if(on===isOpen)return;if(!on)save('mine');isOpen=on;$('pad').hidden=!on;$('open').disabled=on;if(on){pull('mine');$('mine').focus({preventScroll:true})}else $('open').focus({preventScroll:true})}
+$('open').onclick=()=>show(true);$('close').onclick=()=>show(false);$('save').onclick=()=>save('mine');$('fsave').onclick=()=>save('theirs');
+addEventListener('keydown',e=>{if(e.key==='Escape')show(false)});
+const line=(t,c)=>{const p=document.createElement('p');p.className=c;p.textContent=t;$('log').append(p);$('log').scrollTop=1e6};
+function chat(t){line('You','me');line(t,'');const p=parse(t);if(p)for(const a of answer(shared,p))line(a,'sys')}
+$('f').onsubmit=e=>{e.preventDefault();const t=$('say').value;if(t.trim())chat(t);$('say').value=''};
+line('Your friend - Connected','sys');chat('!todo');pull('theirs');show(true);$('mine').blur();
+}</script></body></html>

@@ -84,6 +84,8 @@ The mod has no hotkeys and no settings. The list is opened on the Orbital Exchan
 | **CLOSE** or Esc | Save and close |
 | `!todo` in the chat | Show the list in the chat. Longer lists are shown 10 lines at a time: `!todo 2` shows the next ones |
 
+To write in a shared list without starting the game, download [docs/simulation.html](docs/simulation.html) and open it in a browser.
+
 ### The chat command
 
 `!todo` works for every player on a server with the mod, also from places far from an exchange. Only the player who types it gets the answer. It shows the saved list, so text that someone is still typing is not in it. The chat can only read the list, not change it.
@@ -128,6 +130,7 @@ Look in `...\Win64\ue4ss\UE4SS.log` for lines starting with `[IcarusOrbitalNotep
 | `Scripts/chat.lua` | The `!todo` chat command, on the server |
 | `Scripts/tracker.lua` | Finds game objects without repeated scans |
 | `tests/` | Tests against a stand-in for the game: `pip install lupa`, then `python tests/run.py` |
+| `docs/` | Interactive simulation of the list and the chat command, see [docs/README.md](docs/README.md) |
 
 Tested with Icarus 3.1.1 and UE4SS v4.0.0 on a PC that is its own server: the button, the window, typing, saving, reading the list again after a restart, and `!todo`. A dedicated server, two players editing at once, `!todo` from a player without the mod, and lists longer than 10 lines in the chat have only been tested against a stand-in for the game.
 
