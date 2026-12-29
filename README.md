@@ -13,7 +13,19 @@ An in-game to-do list and shared notepad mod for the Steam game **Icarus**, buil
 
 It does not change any game file or save data. The list is kept in a small text file on the server.
 
-Part of the **Icarus Vanilla+** package: the [Icarus Vanilla+ Mod Manager](https://github.com/javidigani/icarus-vanilla-plus-mod-manager) installs this mod and keeps it up to date. You can also install it on its own, as described below.
+Part of the **Icarus Vanilla+** package: the [Icarus Vanilla+ Mod Manager](https://github.com/javidigani/icarus-vanilla-plus-mod-manager) installs these mods, keeps them up to date and turns each one on or off.
+
+## Install with the mod manager (easiest)
+
+The mod manager is the easiest way to install the Vanilla+ mods and turn them on or off. It is a small Windows app, and it can install UE4SS for you too.
+
+1. Download the manager from its [releases page](https://github.com/javidigani/icarus-vanilla-plus-mod-manager/releases) and open it.
+2. Confirm the Icarus folder it finds, or choose the folder yourself.
+3. Close Icarus. If the manager offers to install UE4SS, do that first. Then press **Install** for **Orbital Notepad**. Each mod has its own on/off switch.
+
+The manager looks after the mods on a player's PC. For a dedicated server, use the steps under [Dedicated server](#dedicated-server).
+
+If you only want this one mod, you can install it without the manager, with an AI agent or by hand:
 
 ## Install with an AI agent
 
@@ -52,7 +64,7 @@ Then start the server and the game, and open an Orbital Exchange. Check the agen
 
 ## Manual install
 
-No mod manager is needed (no Vortex, no Icarus Mod Manager). You only copy UE4SS and this mod folder into the `Win64` folder by hand. The mod folder is the same for players and the server.
+You only copy UE4SS and this mod folder into the `Win64` folder by hand. The mod folder is the same for players and the server.
 
 1. Download the **stable UE4SS v4.0.0** release (the `UE4SS_v4.0.0` zip, not the `zDEV` one) from
    https://github.com/UE4SS-RE/RE-UE4SS/releases
@@ -66,6 +78,8 @@ No mod manager is needed (no Vortex, no Icarus Mod Manager). You only copy UE4SS
    Open an Orbital Exchange: the **TO-DO LIST** button is beside REQUEST EQUIPMENT.
 
 ### Updating
+
+The mod manager updates the mod for you. If you installed it without the manager:
 
 Close Icarus and replace the mod's folder with the new one. The lists are kept beside it, in the `IcarusVanillaPlus_OrbitalNotepad_list_*.txt` files in `ue4ss\Mods`. On a dedicated server, stop the server and do the same there.
 
