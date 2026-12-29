@@ -18,7 +18,7 @@ end
 local function noop() end
 for _, k in ipairs({ "SetColorAndOpacity", "SetFont", "SetBrushColor", "SetPadding", "SetSize", "SetWidthOverride",
     "SetHeightOverride", "SetVerticalAlignment", "SetHorizontalAlignment", "SetAnchors", "SetAlignment", "SetAutoSize",
-    "SetHintText", "SetClipping", "SetKeyboardFocus", "SetPosition" }) do methods[k] = noop end
+    "SetHintText", "SetClipping", "SetKeyboardFocus", "SetPosition", "SetOffsets" }) do methods[k] = noop end
 function methods:IsValid() return objects[self.path_] == self end
 function methods:GetFullName() return self.class_ .. " " .. self.path_ end
 function methods:GetClass() local c = self.class_; return object("Class", "/Class." .. c, { name = c }) end
@@ -41,6 +41,7 @@ end
 methods.AddChildToCanvas, methods.AddChildToVerticalBox, methods.AddChildToHorizontalBox =
     methods.AddChild, methods.AddChild, methods.AddChild
 function methods:K2_GetActorLocation() return self.at end
+function methods:SetRenderOpacity(v) self.opacity = v end
 function methods:IsChecked() return self.checked == true end
 function methods:SetIsChecked(v) self.checked = v end
 function methods:IsPressed() return self.pressed == true end
@@ -219,7 +220,7 @@ end
 
 -- Without the mod on the server: a player's own tasks work, and the window says why the rest doesn't.
 act(button)
-check(sees("Loading..."), "waits for the server"); run(3)
+check(sees("Loading..."), "waits for the server"); check(screen.opacity == 0, "the exchange screen is hidden behind the list"); run(3)
 check(sees("This server doesn't have the Orbital Notepad mod, so only your own tasks work here."), "says that the server has no mod")
 check(named("ADD FOR ME").Height == 37.5 and named("ADD FOR ME").Width == 120, "button size")
 check(named("ADD FOR EVERYONE").vis == 1, "nothing to add to")
@@ -243,7 +244,7 @@ type(("x"):rep(121)); press("ADD FOR ME"); check(sees("That task is too long. Us
 type("")
 
 -- On the screen while playing.
-press("CLOSE"); screen.viewport = false; run(0.5)
+press("CLOSE"); check(screen.opacity == 1, "the exchange screen is back"); screen.viewport = false; run(0.5)
 check(not sees("feed the wolf"), "hidden in menus")
 pc.bShowMouseCursor = false; run(0.5)
 check(sees("feed the wolf") and sees("repair the roof") and sees("mine iron"), "all open tasks on the screen")
@@ -261,7 +262,7 @@ check(heard >= 1 and friendSees.text == "[x] repair the roof\n[x] mine iron", "t
 tickTask("feed the wolf"); check(read(MINE) == "[x] feed the wolf", "own task ticked")
 check(sees("mine iron") and sees("feed the wolf"), "ticked tasks stay in the window")
 tickTask("mine iron"); check(friendAsks(nil) == "[x] repair the roof\n[ ] mine iron", "unticked"); tickTask("mine iron")
-escape(); run(0.5); screen.viewport = false; pc.bShowMouseCursor = false; run(0.5)
+escape(); run(0.5); check(screen.opacity == 1, "back after Esc too"); screen.viewport = false; pc.bShowMouseCursor = false; run(0.5)
 check(not sees("TO-DO LIST"), "nothing left, so nothing on the screen")
 pc.bShowMouseCursor = true; screen.viewport = true; run(1); act(button)
 press("REMOVE TICKED"); check(friendAsks(nil) == "" and read(MINE) == "", "ticked tasks removed")
@@ -321,7 +322,7 @@ screen.LinkedActor = object("BP_Exotic_Delivery_Interface_C"); act(button)
 check(sees("wood"), "one list for the whole prospect")
 
 -- More tasks than fit on the screen.
-press("CLOSE"); screen.viewport = false; pc.bShowMouseCursor = false
+screen.viewport = false; run(0.5); check(screen.opacity == 1, "back when the exchange closes first"); pc.bShowMouseCursor = false
 friendAsks("[ ] 1\n[ ] 2\n[ ] 3\n[ ] 4\n[ ] 5\n[ ] 6\n[ ] 7\n[ ] 8\n[ ] 9"); run(0.5)
 check(sees("later") and sees("7") and not sees("8") and sees("+2 more"), "the rest is counted")
 

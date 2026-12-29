@@ -130,8 +130,20 @@ function Exchange.actorPath(screen)
     return valid(actor) and UI.pathOf(actor) or nil
 end
 
+-- While the list is open, the exchange screen behind it is see-through, so the two don't look like
+-- one broken window. It stays open, which is what keeps the mouse and keyboard with the interface.
+local hidden = nil          -- path of the screen that is see-through now
+
+local function hideScreen(path)
+    if path == hidden then return end
+    local before = hidden and StaticFindObject(hidden)
+    if valid(before) then before:SetRenderOpacity(1) end
+    hidden = path
+    if path then StaticFindObject(path):SetRenderOpacity(0) end
+end
+
 -- The world changed, and the game removed every widget with it.
-function Exchange.forget() float, press, waited = nil, {}, 0 end
+function Exchange.forget() float, press, waited, hidden = nil, {}, 0, nil end
 
 local function rowButton(pc, screen)
     local path = UI.pathOf(screen)
@@ -149,12 +161,13 @@ local function rowButton(pc, screen)
 end
 
 -- Returns the open screen, or nil, and whether its notepad button was just clicked.
--- covered: true while the notepad is open on top of it.
+-- covered: true while the list is open on top of it.
 function Exchange.update(pc, covered)
     local open = nil
     Tracker.each("exchange", function(screen)
         if not open and shown(screen, 0) then open = screen end
     end)
+    hideScreen(open and covered and UI.pathOf(open) or nil)
     if not open then
         press, waited = {}, 0
         removeFloat()

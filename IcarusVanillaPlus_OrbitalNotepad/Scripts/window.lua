@@ -1,5 +1,6 @@
 -- The task list window: a line to type a task, and the tasks with a square to tick. It opens on top
 -- of the Orbital Exchange screen, which already gives the mouse and keyboard to the interface.
+-- exchange.lua makes that screen see-through meanwhile.
 
 local UI = require("ui")
 local Fonts = require("fonts")
@@ -140,7 +141,11 @@ function Window.open(pc, model)
     window:AddChildToVerticalBox(UI.block(tree, UI.SAGE, pad(14, 7, 14, 7),
         UI.label(tree, "TO-DO LIST", "title", TITLE_SIZE, UI.INK)))
     window:AddChildToVerticalBox(UI.block(tree, UI.BACK, pad(14, 14, 14, 14), content))
-    slot = root:AddChildToCanvas(window)
+    -- Darkens the game around the window, and keeps clicks off the exchange screen behind it.
+    slot = root:AddChildToCanvas(UI.block(tree, UI.SHADE, pad(0, 0, 0, 0)))
+    slot:SetAnchors({ Minimum = { X = 0, Y = 0 }, Maximum = { X = 1, Y = 1 } })
+    slot:SetOffsets(pad(0, 0, 0, 0))
+    slot = root:AddChildToCanvas(UI.block(tree, UI.SAGE, pad(1, 1, 1, 1), window))
     slot:SetAnchors({ Minimum = { X = 0.5, Y = 0.5 }, Maximum = { X = 0.5, Y = 0.5 } })
     slot:SetAlignment({ X = 0.5, Y = 0.5 })
     slot:SetAutoSize(true)
