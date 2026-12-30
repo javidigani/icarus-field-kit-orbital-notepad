@@ -70,7 +70,7 @@ local function build(pc, place, key)
 
     local bar = UI.construct("HorizontalBox", tree)
     bar:AddChildToHorizontalBox(UI.label(tree, "TO-DO LIST", "title", TITLE_SIZE, UI.INK)):SetSize(UI.FILL)
-    bar:AddChildToHorizontalBox(UI.label(tree, key .. " HIDES", "title", SMALL_SIZE, UI.INK)):SetVerticalAlignment(UI.CENTER)
+    bar:AddChildToHorizontalBox(UI.label(tree, key .. " MENU", "title", SMALL_SIZE, UI.INK)):SetVerticalAlignment(UI.CENTER)
 
     local list = UI.construct("VerticalBox", tree)
     u.mine = section(tree, list, "FOR ME", place.rows)
@@ -124,8 +124,6 @@ function Hud.show(pc, mine, everyone, stamp, place, key)
     end
     if not ui.shown then ui.shown = true; ui.widget:SetVisibility(VIS_HIT_TEST_INVISIBLE) end
 end
-
-function Hud.isShown() return ui ~= nil and ui.shown == true end
 
 function Hud.hide()
     if not ui or not ui.shown then return end

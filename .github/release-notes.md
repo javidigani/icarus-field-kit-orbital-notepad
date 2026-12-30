@@ -1,4 +1,4 @@
-Tasks for yourself and for everyone, added at the Orbital Exchange and shown on the screen (F6 hides them).
+Tasks for yourself and for everyone, added at the Orbital Exchange and shown on the screen.
 
 ## Install
 
@@ -8,6 +8,11 @@ By hand: install the stable [UE4SS v4.0.0](https://github.com/UE4SS-RE/RE-UE4SS/
 
 On a dedicated server, the same folder also goes on the server. If you play alone or host, your PC is the server. The [README](https://github.com/javidigani/icarus-vanilla-plus-orbital-notepad#readme) has the full steps.
 
+## Changes
+
+- One key for all the mods: **F2** opens a round menu that shows and hides them. **To-do list** hides and shows the tasks on the screen. F6 is no longer used. Update all your Vanilla+ mods together, so that none of them still listens to its old key.
+- The key can be changed for all mods at once in `IcarusVanillaPlus_menu.txt`, in the `ue4ss\Mods` folder. A `KEY` line in this mod's own settings file no longer does anything.
+
 ## Status
 
-Tested on a PC that is its own server. Dedicated servers and two players at once have not been tried yet.
+Tested on a PC that is its own server. Dedicated servers and two players at once have not been tried yet. The menu was tested in single player.
