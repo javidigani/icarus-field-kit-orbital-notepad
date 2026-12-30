@@ -4,7 +4,7 @@ An in-game to-do list and shared task list mod for the Steam game **Icarus**, bu
 
 **For players who love Icarus but can't play it every day.** These mods don't play the game for you. They get you back into it faster. This one helps you **pick up where you left off**: write down what you were doing, and read it when you come back.
 
-- Shows your open tasks on the screen while you play, until they are ticked. **F6** hides them.
+- Shows your open tasks on the screen while you play, until they are ticked. The F2 menu hides them.
 - Has tasks just for you, and tasks for everyone on the server. Any player can tick a task for everyone, and then it is done for all players.
 - Adds a **TO-DO LIST** button to the Orbital Exchange screen, beside REQUEST EQUIPMENT. That is where you add and tick tasks.
 - Keeps separate lists for each prospect. Every Orbital Exchange in the prospect opens the same ones.
@@ -105,7 +105,7 @@ A rented server works only if the host lets you upload `.dll` files.
 
 | Control | Action |
 | --- | --- |
-| **F6** | Hide or show the tasks on the screen |
+| **F2** | Open or close the menu: **To-do list** hides or shows the tasks on the screen |
 | **TO-DO LIST** on the Orbital Exchange | Open the list |
 | Type a task, then Enter or **ADD FOR ME** | Add a task that only you see |
 | Type a task, then **ADD FOR EVERYONE** | Add a task that all players see |
@@ -113,6 +113,12 @@ A rented server works only if the host lets you upload `.dll` files.
 | **REMOVE TICKED** | Remove the ticked tasks from both lists |
 | **CLOSE** or Esc | Close the list. Every change is already saved |
 | `!todo` in the chat | Show the open tasks for everyone in the chat. Longer lists are shown 10 tasks at a time: `!todo 2` shows the next ones |
+
+### The menu
+
+With several Vanilla+ mods, F2 opens one round menu for all of them. Move the mouse to **To-do list** and click. The middle of the menu says what a click does. F2 or Esc closes it without a choice. If this is the only one with something to show, F2 shows and hides it directly, without the menu.
+
+The key is the same for all Vanilla+ mods. To use another one, change `KEY` in `ue4ss\Mods\IcarusVanillaPlus_menu.txt` and restart the game. The file appears after the first start. Pick a key the game doesn't use: F3, for example, is its Take Screenshot key.
 
 ### On the screen
 
@@ -127,7 +133,6 @@ They are in `ue4ss\Mods\IcarusVanillaPlus_OrbitalNotepad_settings.txt`, which is
 | Setting | Default | What it does |
 | --- | --- | --- |
 | `HUD` | `true` | `false` keeps the tasks off the screen. The list on the exchange still works |
-| `KEY` | `F6` | The key that hides and shows the tasks |
 | `MAX_ROWS` | `8` | Most tasks shown on the screen at once |
 | `LEFT` | `false` | `true` shows the tasks at the left edge |
 | `TOP` | `24` | How far down the tasks start, in percent of the screen's height |
@@ -151,7 +156,7 @@ In text files in `...\ue4ss\Mods`, one for each prospect. They are not part of t
 
 ## Uninstall
 
-Delete the `IcarusVanillaPlus_OrbitalNotepad` folder. The tasks and settings stay in the `IcarusVanillaPlus_OrbitalNotepad_*.txt` files beside it. Delete those too if you don't need them. To remove UE4SS entirely, delete `dwmapi.dll` and the `ue4ss` folder from `Win64`.
+Delete the `IcarusVanillaPlus_OrbitalNotepad` folder. The tasks and settings stay in the `IcarusVanillaPlus_OrbitalNotepad_*.txt` files beside it. Delete those too if you don't need them. If you remove all Vanilla+ mods, delete `IcarusVanillaPlus_menu.txt` there too. To remove UE4SS entirely, delete `dwmapi.dll` and the `ue4ss` folder from `Win64`.
 
 ## Troubleshooting
 
@@ -173,7 +178,10 @@ Look in `...\Win64\ue4ss\UE4SS.log` for lines starting with `[IcarusVanillaPlus_
 | --- | --- |
 | `Scripts/main.lua` | Entry point: connects the parts below |
 | `Scripts/renamed.lua` | Keeps the mod from running twice while a copy under its earlier name is still turned on |
-| `Scripts/bar.lua` | Tells the optional Icarus Vanilla+ icon bar when to light this mod's icon |
+| `Scripts/bar.lua` | Tells the optional Icarus Vanilla+ icon bar that this mod is running |
+| `Scripts/menu.lua`, `Scripts/wheel.lua` | The menu, the same in every Vanilla+ mod that has something to show |
+| `menu/` | The pictures of the menu |
+| `IcarusVanillaPlus_menu.txt` | In `ue4ss\Mods`: the key that opens the menu |
 | `Scripts/exchange.lua` | Finds the open exchange screen and adds the button |
 | `Scripts/window.lua` | The window with the list |
 | `Scripts/hud.lua` | The open tasks on the screen |
@@ -186,11 +194,11 @@ Look in `...\Win64\ue4ss\UE4SS.log` for lines starting with `[IcarusVanillaPlus_
 | `Scripts/keep.lua` | Keeps the task files outside the mod's folder |
 | `Scripts/chat.lua` | The `!todo` chat command, on the server |
 | `Scripts/tracker.lua` | Finds game objects without repeated scans |
-| `tests/` | Tests against a stand-in for the game: `pip install lupa`, then `python tests/run.py` |
+| `tests/` | Tests against a stand-in for the game: `pip install lupa`, then `python tests/run.py`, and `python tests/run_menu.py` for the menu |
 | `docs/` | Interactive simulation of the list and the chat command, see [docs/README.md](docs/README.md) |
 | `.github/` | Publishes a release with the mod's zip, started by hand from the Actions tab |
 
-Tested with Icarus 3.1.1 and UE4SS v4.0.0 on a PC that is its own server: the tasks on the screen, **F6**, adding a task for yourself, ticking and removing tasks for everyone, reading the lists again after a restart, and `!todo` in an earlier version. A dedicated server, two players at once, a server without the mod, and lists too long for the screen or the chat have only been tested against a stand-in for the game.
+Tested with Icarus 3.1.1 and UE4SS v4.0.0 on a PC that is its own server: the tasks on the screen, adding a task for yourself, ticking and removing tasks for everyone, reading the lists again after a restart, and `!todo` in an earlier version. A dedicated server, two players at once, a server without the mod, and lists too long for the screen or the chat have only been tested against a stand-in for the game, and so has the menu.
 
 ## How does this mod control performance impact and lag?
 
@@ -201,6 +209,7 @@ Icarus can lag on its own, so this mod is built to stay out of the way:
 - **No full-object scans during play.** Scanning every object in the game is what usually causes hitches in UE4SS mods. This mod does one scan per map load to find existing exchange screens. After that the game tells it when a new one is created. It also looks through the game's text labels once, the first time it needs the game's fonts.
 - **Light per-frame work.** While the exchange is closed, each frame only checks whether its screen has opened. Five times a second the mod checks whether the tasks have changed, and redraws them only if they have.
 - **No changes to the game world.** The mod never changes game state or save data.
+- **The menu costs almost nothing while it is closed.** Each frame it only looks whether you pressed the key or chose something. Its pictures are loaded when you first open it in a world.
 - **Easy to turn off.** Set `HUD = false` to keep the tasks off the screen, or delete `enabled.txt` from the mod folder to turn off the whole mod. Then restart. The tasks stay where they are.
 
 ## License

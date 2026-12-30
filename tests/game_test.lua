@@ -124,10 +124,14 @@ local tick, escape
 EngineTickAvailable = true
 local startServer
 LoopInGameThreadWithDelay = function(_, fn) startServer = fn end
-LoopInGameThreadAfterFrames = function(_, fn) tick = fn end
-Key = { ESCAPE = 1, F6 = 6 }
+local ticks = {}
+LoopInGameThreadAfterFrames = function(_, fn) ticks[#ticks + 1] = fn end
+tick = function() for _, fn in ipairs(ticks) do fn() end end
+local variables = {}
+ModRef = { GetSharedVariable = function(_, k) return variables[k] end, SetSharedVariable = function(_, k, v) variables[k] = v end }
+Key = { ESCAPE = 1, F2 = 2 }
 local keys = {}
-RegisterKeyBind = function(key, fn) keys[key] = fn end
+RegisterKeyBind = function(key, fn) local before = keys[key]; keys[key] = function() if before then before() end; fn() end end
 -- The mod runs from a copy, because it writes its files beside its own folder.
 local folder = os.tmpname(); os.remove(folder)
 os.execute("mkdir -p " .. folder .. " && cp -r IcarusVanillaPlus_OrbitalNotepad " .. folder)
@@ -248,8 +252,8 @@ press("CLOSE"); check(screen.opacity == 1, "the exchange screen is back"); scree
 check(not sees("feed the wolf"), "hidden in menus")
 pc.bShowMouseCursor = false; run(0.5)
 check(sees("feed the wolf") and sees("repair the roof") and sees("mine iron"), "all open tasks on the screen")
-keys[6](); run(0.5); check(not sees("feed the wolf") and not sees("TO-DO LIST"), "F6 hides them")
-keys[6](); run(0.5); check(sees("feed the wolf"), "F6 shows them again")
+keys[2](); run(0.5); check(not sees("feed the wolf") and not sees("TO-DO LIST"), "F2 hides them")
+keys[2](); run(0.5); check(sees("feed the wolf"), "F2 shows them again")
 local pawn = pc.Pawn; pc.Pawn = nil; run(0.5); check(not sees("feed the wolf"), "hidden while dead"); pc.Pawn = pawn; run(0.5)
 -- A change from someone else arrives without asking.
 asked = 0; friendAsks("[x] repair the roof\n[ ] mine iron"); run(0.5)
