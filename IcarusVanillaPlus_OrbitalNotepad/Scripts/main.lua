@@ -13,7 +13,6 @@ end
 
 local OPTIONS = {
     { "HUD", true, "false keeps the tasks off the screen; the list on the exchange still works" },
-    { "KEY", "F6", "The key that hides and shows the tasks on the screen: F1-F12 or a letter (UE4SS opens its console with F10)" },
     { "MAX_ROWS", 8, "Most tasks shown on the screen at once; the rest is counted as \"+N more\"" },
     { "LEFT", false, "true shows the tasks at the left edge of the screen instead of the right" },
     { "TOP", 24, "How far down the tasks start, in percent of the screen's height" },
@@ -30,6 +29,7 @@ local Exchange = require("exchange")
 local Window = require("window")
 local Hud = require("hud")
 local Bar = require("bar")
+local Menu = require("menu")
 local Options = require("options")
 local UI = require("ui")
 
@@ -65,7 +65,7 @@ local function localController()
     return ok and valid(pc) and pc or nil
 end
 
-local hudOn = true              -- switched with the key
+local hudOn = true              -- switched in the menu
 local world = nil
 local note = nil                -- the tasks for everyone, with changes that are not saved yet
 local mineProblem = nil         -- why the player's own tasks can't be used in this world
@@ -233,10 +233,10 @@ end
 -- The tasks on the screen while playing. They are hidden in menus and while the player is dead.
 local function updateHud(pc)
     if not cfg.HUD then return end
-    if not hudOn or pc.bShowMouseCursor == true or not valid(pc.Pawn) then return Hud.hide() end
+    if not hudOn or (pc.bShowMouseCursor == true and not Menu.isOpen()) or not valid(pc.Pawn) then return Hud.hide() end
     local list = myList(pc)
     local mine, everyone = list and list.text or "", note and note.draft or ""
-    Hud.show(pc, Tasks.open(mine), Tasks.open(everyone), mine .. "\0" .. everyone, place, cfg.KEY)
+    Hud.show(pc, Tasks.open(mine), Tasks.open(everyone), mine .. "\0" .. everyone, place, Menu.key)
 end
 
 local function tick()
@@ -294,7 +294,6 @@ local function safeTick()
     err = not ok and tostring(err) or nil
     if err and err ~= lastError then log("error: " .. err) end
     lastError = err
-    Bar.tell(cfg.HUD and cfg.KEY or "", Hud.isShown())
 end
 
 Client.start()
@@ -308,10 +307,12 @@ end
 -- Runs outside the game thread, so it only leaves a mark for the next tick.
 -- A dedicated server may have no keyboard to listen to.
 pcall(RegisterKeyBind, Key.ESCAPE, function() wantClose = true end)
-if cfg.HUD and Key[cfg.KEY] then
-    pcall(RegisterKeyBind, Key[cfg.KEY], function() wantSwitch = true end)
-elseif cfg.HUD then
-    log("unknown KEY in the settings: " .. cfg.KEY)
+Bar.start()
+if cfg.HUD then
+    Menu.start({ mod = "OrbitalNotepad", folder = Store.folder, log = log, entries = {
+        { id = "tasks", name = "To-do list", icon = "to-do-list",
+            showing = function() return hudOn end, choose = function() wantSwitch = true end },
+    } })
 end
 
 log("loaded")
