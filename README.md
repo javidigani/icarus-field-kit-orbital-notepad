@@ -198,7 +198,7 @@ Look in `...\Win64\ue4ss\UE4SS.log` for lines starting with `[IcarusVanillaPlus_
 | `docs/` | Interactive simulation of the list and the chat command, see [docs/README.md](docs/README.md) |
 | `.github/` | Publishes a release with the mod's zip, started by hand from the Actions tab |
 
-Tested with Icarus 3.1.1 and UE4SS v4.0.0 on a PC that is its own server: the tasks on the screen, adding a task for yourself, ticking and removing tasks for everyone, reading the lists again after a restart, and `!todo` in an earlier version. A dedicated server, two players at once, a server without the mod, and lists too long for the screen or the chat have only been tested against a stand-in for the game, and so has hiding the tasks from the menu.
+Tested with Icarus 3.1.1 and UE4SS v4.0.0 on a PC that is its own server: the tasks on the screen, adding a task for yourself, ticking and removing tasks for everyone, reading the lists again after a restart, and `!todo` in an earlier version. A dedicated server, two players at once, a server without the mod, and lists too long for the screen or the chat have only been tested against a stand-in for the game. The menu was tested in single player.
 
 ## How does this mod control performance impact and lag?
 

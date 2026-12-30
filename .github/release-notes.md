@@ -15,4 +15,4 @@ On a dedicated server, the same folder also goes on the server. If you play alon
 
 ## Status
 
-Tested on a PC that is its own server. Dedicated servers and two players at once have not been tried yet. The menu opens in the game, but hiding the tasks with it has only been tested against a stand-in for the game.
+Tested on a PC that is its own server. Dedicated servers and two players at once have not been tried yet. The menu was tested in single player.
