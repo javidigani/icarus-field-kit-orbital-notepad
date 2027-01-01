@@ -1,5 +1,5 @@
 -- Tests for the list files and the message format.
-package.path = "IcarusVanillaPlus_OrbitalNotepad/Scripts/?.lua;" .. package.path
+package.path = "IcarusFieldKit_OrbitalNotepad/Scripts/?.lua;" .. package.path
 local Protocol = require("protocol")
 local folder = os.tmpname(); os.remove(folder); os.execute("mkdir -p " .. folder .. "/Mod")
 local function fresh() package.loaded.store = nil; local s = require("store"); s.folder = folder .. "/Mod"; return s end
@@ -22,7 +22,7 @@ eq(s.everyone:get("P/1").text, "stone\n\nversion 9\n", "after a restart"); eq(s.
 eq(s.everyone:get("P 2").text, "höhle", "the other prospect"); eq(s.everyone:get("P3").text, "", "a new prospect")
 eq(s.everyone:set("P/1", 2, ""), true, "emptied"); s = fresh(); eq(s.everyone:get("P/1").text, "", "stays empty")
 
-local f = io.open(folder .. "/IcarusVanillaPlus_OrbitalNotepad_list_bad.txt", "wb"); f:write("garbage"); f:close()
+local f = io.open(folder .. "/IcarusFieldKit_OrbitalNotepad_list_bad.txt", "wb"); f:write("garbage"); f:close()
 eq(pcall(s.everyone.get, s.everyone, "bad"), false, "a damaged file"); eq(pcall(s.everyone.set, s.everyone, "bad", 0, "x"), false, "is not overwritten")
 s.everyone:get("P 2"); s.folder = folder .. "/missing/Mod"
 eq(pcall(s.everyone.set, s.everyone, "P 2", 1, "x"), false, "a failed write"); eq(s.everyone:get("P 2").text, "höhle", "changes nothing")
@@ -35,13 +35,13 @@ s = fresh(); eq(s.mine:get("P/1").text, "mine", "own tasks after a restart"); eq
 -- the mod's earlier folder.
 local function put(name, text) local file = io.open(name, "wb"); file:write(text); file:close() end
 local function has(name) local file = io.open(name, "rb"); if file then file:close() end; return file ~= nil end
-local new, old = folder .. "/IcarusVanillaPlus_OrbitalNotepad_list_M.txt", folder .. "/Mod/list_M.txt"
+local new, old = folder .. "/IcarusFieldKit_OrbitalNotepad_list_M.txt", folder .. "/Mod/list_M.txt"
 for _, from in ipairs({ old, old .. ".new", new .. ".new", folder .. "/IcarusOrbitalNotepad_list_M.txt" }) do
     os.remove(new); put(from, "version 4\nwood"); s = fresh()
     eq(s.everyone:get("M").text, "wood", "read from " .. from); eq(has(new), true, "moved out"); eq(has(from), false, "the old one is gone")
     eq(s.everyone:set("M", 4, "stone"), true, "saved after moving"); s = fresh(); eq(s.everyone:get("M").text, "stone", "and read again")
 end
 put(old, "version 9\nolder"); s = fresh(); eq(s.everyone:get("M").text, "stone", "the kept file wins"); eq(has(old), true, "the other one stays")
-put(folder .. "/IcarusVanillaPlus_OrbitalNotepad_list_E.txt.new", ""); eq(s.everyone:get("E").rev, 0, "an empty unfinished file is no list")
+put(folder .. "/IcarusFieldKit_OrbitalNotepad_list_E.txt.new", ""); eq(s.everyone:get("E").rev, 0, "an empty unfinished file is no list")
 os.execute("rm -r " .. folder)
 print("store: ok")

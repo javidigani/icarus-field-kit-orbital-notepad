@@ -150,7 +150,7 @@ function go(to){if(to===at)return;const from=at;at=to;problem='';paint();
 $('open').onclick=()=>go('list');$('close').onclick=()=>go('exchange');$('walk').onclick=()=>go(at==='game'?'exchange':'game');
 $('add-mine').onclick=()=>add('mine');$('add-all').onclick=()=>add('all');$('type').onkeydown=e=>{if(e.key==='Enter')add('mine')};
 $('clear').onclick=()=>{problem='';const n=Tasks.parse(L.mine+'\n'+L.all).filter(t=>t.done).length;change('mine',Tasks.clearDone(L.mine));change('all',Tasks.clearDone(L.all));paint();G.say(n?'The ticked tasks are gone from both lists. The open ones stay.':'No task is ticked, so nothing was removed.')};
-const f2=()=>{if(at!=='game')return;hud=!hud;paint();G.say(hud?'The open tasks are back on your screen.':'The tasks are hidden, and F2 shows them again. If you use more Vanilla+ mods, F2 opens a menu instead, where you choose what to show.')};
+const f2=()=>{if(at!=='game')return;hud=!hud;paint();G.say(hud?'The open tasks are back on your screen.':'The tasks are hidden, and F2 shows them again. If you use more Field Kit mods, F2 opens a menu instead, where you choose what to show.')};
 $('f2').onclick=f2;
 addEventListener('keydown',e=>{if(e.key==='Escape'&&at==='list')go('exchange');if(e.key==='F2'){e.preventDefault();f2()}});
 const JOBS=['Bring arrows to the cave','Smelter needs coal','Wolves near the north mine, build a fence','Collect the wood behind the cabin'];let job=0;

@@ -1,6 +1,6 @@
 -- Runs the whole mod against a stand-in for the game: a server that answers late,
 -- a second player and an Orbital Exchange screen. It checks the flow, not how the game draws it.
-package.path = "IcarusVanillaPlus_OrbitalNotepad/Scripts/?.lua;" .. package.path
+package.path = "IcarusFieldKit_OrbitalNotepad/Scripts/?.lua;" .. package.path
 
 local objects, serial, time = {}, 0, 0
 os.clock = function() return time end
@@ -134,10 +134,10 @@ local keys = {}
 RegisterKeyBind = function(key, fn) local before = keys[key]; keys[key] = function() if before then before() end; fn() end end
 -- The mod runs from a copy, because it writes its files beside its own folder.
 local folder = os.tmpname(); os.remove(folder)
-os.execute("mkdir -p " .. folder .. " && cp -r IcarusVanillaPlus_OrbitalNotepad " .. folder)
-dofile(folder .. "/IcarusVanillaPlus_OrbitalNotepad/Scripts/main.lua")
+os.execute("mkdir -p " .. folder .. " && cp -r IcarusFieldKit_OrbitalNotepad " .. folder)
+dofile(folder .. "/IcarusFieldKit_OrbitalNotepad/Scripts/main.lua")
 escape = keys[1]
-local MINE, EVERYONE = folder .. "/IcarusVanillaPlus_OrbitalNotepad_my_list_Test.txt", folder .. "/IcarusVanillaPlus_OrbitalNotepad_list_Test.txt"
+local MINE, EVERYONE = folder .. "/IcarusFieldKit_OrbitalNotepad_my_list_Test.txt", folder .. "/IcarusFieldKit_OrbitalNotepad_list_Test.txt"
 local function read(name) local f = io.open(name, "rb"); if not f then return nil end; local t = f:read("a"); f:close(); return (t:gsub("^version %d+\n", "")) end
 local Protocol = require("protocol")
 

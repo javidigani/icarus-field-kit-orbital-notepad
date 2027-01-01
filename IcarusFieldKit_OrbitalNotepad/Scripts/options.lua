@@ -4,8 +4,8 @@
 
 local Options = { log = function(_) end }
 
-local MOD = "IcarusVanillaPlus_OrbitalNotepad"
-local OLD_MOD = "IcarusOrbitalNotepad"     -- the folder's name in earlier versions
+local MOD = "IcarusFieldKit_OrbitalNotepad"
+local OLD_MODS = { "IcarusVanillaPlus_OrbitalNotepad", "IcarusOrbitalNotepad" }     -- the folder's names in earlier versions, the latest first
 
 local HEAD = "# Settings for " .. MOD .. ". Change a value, save, then restart the game.\n"
     .. "# Delete this file to go back to the defaults. Updating the mod keeps it.\n"
@@ -28,11 +28,14 @@ end
 -- whether the file has them all.
 function Options.load(folder, list, old)
     local mods = folder:match("^(.*[/\\])[^/\\]+$") or ""
-    local path, oldPath = mods .. MOD .. "_settings.txt", mods .. OLD_MOD .. "_settings.txt"
-    if not exists(path) and exists(oldPath) then
-        local ok, err = os.rename(oldPath, path)
-        Options.log(ok and "moved " .. oldPath .. " to " .. path or "could not move " .. oldPath .. ": " .. tostring(err))
-        if not ok then path = oldPath end
+    local path = mods .. MOD .. "_settings.txt"
+    for _, old in ipairs(OLD_MODS) do
+        local oldPath = mods .. old .. "_settings.txt"
+        if not exists(path) and exists(oldPath) then
+            local ok, err = os.rename(oldPath, path)
+            Options.log(ok and "moved " .. oldPath .. " to " .. path or "could not move " .. oldPath .. ": " .. tostring(err))
+            if not ok then path = oldPath end
+        end
     end
     local values, defaults, inFile = {}, {}, {}
     for _, o in ipairs(list) do
