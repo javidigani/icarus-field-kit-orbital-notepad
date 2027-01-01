@@ -28,8 +28,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     env:
-      MOD: IcarusVanillaPlus_OrbitalNotepad
-      NAME: Icarus Vanilla+ Orbital Notepad
+      MOD: IcarusFieldKit_OrbitalNotepad
+      NAME: Icarus Field Kit Orbital Notepad
       VERSION: ${{ inputs.version }}
       TEST: ${{ inputs.test }}
       GH_TOKEN: ${{ github.token }}

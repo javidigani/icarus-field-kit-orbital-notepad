@@ -1,5 +1,5 @@
 -- Tests for the task lists, and for what fits on the screen.
-package.path = "IcarusVanillaPlus_OrbitalNotepad/Scripts/?.lua;" .. package.path
+package.path = "IcarusFieldKit_OrbitalNotepad/Scripts/?.lua;" .. package.path
 local Tasks, Notes = require("tasks"), require("notes")
 local Hud = require("hud")
 local function eq(got, want, what) if got ~= want then error(what .. ": got " .. tostring(got), 2) end end

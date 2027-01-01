@@ -1,13 +1,13 @@
--- IcarusVanillaPlus_OrbitalNotepad
+-- IcarusFieldKit_OrbitalNotepad
 -- A to-do list with tasks for yourself and tasks for everyone on the server. A TO-DO LIST button
 -- on the Orbital Exchange screen opens it, and the open tasks stay on the screen while you play.
 -- The server keeps the tasks for everyone, so the same mod folder goes on the players' PCs and on
 -- the server. A player's own tasks never leave their PC.
--- Settings are in IcarusVanillaPlus_OrbitalNotepad_settings.txt in ue4ss\Mods (options.lua).
+-- Settings are in IcarusFieldKit_OrbitalNotepad_settings.txt in ue4ss\Mods (options.lua).
 
 local Renamed = require("renamed")
 if Renamed.oldCopyIsOn(debug.getinfo(1, "S").source:gsub("^@", ""):match("^(.*)[/\\][Ss]cripts[/\\]") or ".") then
-    print("[IcarusVanillaPlus_OrbitalNotepad] " .. Renamed.MESSAGE .. "\n")
+    print("[IcarusFieldKit_OrbitalNotepad] " .. Renamed.MESSAGE .. "\n")
     return
 end
 
@@ -42,7 +42,7 @@ local CHECK_SECONDS = 60        -- the server tells about changes by itself; thi
 local RETRY_SECONDS = 10        -- how long to wait after the server didn't take a change
 local SERVER_START_MS = 1000
 
-local function log(msg) print("[IcarusVanillaPlus_OrbitalNotepad] " .. msg .. "\n") end
+local function log(msg) print("[IcarusFieldKit_OrbitalNotepad] " .. msg .. "\n") end
 for _, part in ipairs({ Tracker, Client, Server, Chat, Store, Exchange, Window, Hud, Options, UI,
     require("fonts"), require("keep") }) do part.log = log end
 

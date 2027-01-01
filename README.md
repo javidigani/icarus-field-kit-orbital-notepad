@@ -13,22 +13,22 @@ An in-game to-do list and shared task list mod for the Steam game **Icarus**, bu
 
 It does not change any game file or save data. The tasks are kept in small text files, yours on your PC and the ones for everyone on the server.
 
-Part of the **Icarus Vanilla+** package: the [Icarus Vanilla+ Mod Manager](https://github.com/javidigani/icarus-vanilla-plus-mod-manager) installs these mods, keeps them up to date and turns each one on or off.
+Part of the **Icarus Field Kit**: the [Icarus Field Kit app](https://github.com/javidigani/icarus-field-kit) installs these mods, keeps them up to date and turns each one on or off.
 
-## Install with the mod manager (easiest)
+## Install with the Icarus Field Kit app (easiest)
 
-The mod manager is the easiest way to install the Vanilla+ mods and turn them on or off. It is a small Windows app, and it can install UE4SS for you too.
+The Icarus Field Kit app is the easiest way to install the Field Kit mods and turn them on or off. It is a small program for Windows, and it can install UE4SS for you too.
 
-1. Download [IcarusVanillaPlus-Setup.exe](https://github.com/javidigani/icarus-vanilla-plus-mod-manager/releases/latest/download/IcarusVanillaPlus-Setup.exe) and run it. Windows may warn about an unknown publisher, because the app isn't signed. To run it anyway, choose **More info**, then **Run anyway**.
-2. Open **Icarus Vanilla+ Mod Manager** from the Start menu.
+1. Download [IcarusFieldKit-Setup.exe](https://github.com/javidigani/icarus-field-kit/releases/latest/download/IcarusFieldKit-Setup.exe) and run it. Windows may warn about an unknown publisher, because the app isn't signed. To run it anyway, choose **More info**, then **Run anyway**.
+2. Open **Icarus Field Kit** from the Start menu.
 3. Confirm the Icarus folder it finds, or choose the folder yourself.
-4. Close Icarus. If the manager offers to install UE4SS, do that first. Then turn on **Orbital Notepad** with its switch. The first time, that also installs it.
+4. Close Icarus. If the app offers to install UE4SS, do that first. Then turn on **Orbital Notepad** with its switch. The first time, that also installs it.
 
-If you'd rather not install the manager, its [releases page](https://github.com/javidigani/icarus-vanilla-plus-mod-manager/releases/latest) also has a zip with the same app. Extract it into a folder of its own and open `Icarus Vanilla+ Mod Manager.exe`.
+If you'd rather not install the app, its [releases page](https://github.com/javidigani/icarus-field-kit/releases/latest) also has a zip with the same program. Extract it into a folder of its own and open `Icarus Field Kit.exe`.
 
-The manager looks after the mods on a player's PC. For a dedicated server, use the steps under [Dedicated server](#dedicated-server).
+The app looks after the mods on a player's PC. For a dedicated server, use the steps under [Dedicated server](#dedicated-server).
 
-If you only want this one mod, you can install it without the manager, with an AI agent or by hand:
+If you only want this one mod, you can install it without the app, with an AI agent or by hand:
 
 ## Install with an AI agent
 
@@ -36,7 +36,7 @@ If you use an AI coding agent that can work with files on your PC (for example C
 
 ```text
 Install the Icarus Orbital Notepad mod from
-https://github.com/javidigani/icarus-vanilla-plus-orbital-notepad on this Windows PC, following the
+https://github.com/javidigani/icarus-field-kit-orbital-notepad on this Windows PC, following the
 "Manual install" steps in its README.
 
 1. Ask me whether this PC is for playing, runs the dedicated server, or both.
@@ -51,12 +51,13 @@ https://github.com/javidigani/icarus-vanilla-plus-orbital-notepad on this Window
    folder into Win64.
 3. On the server only: in ue4ss\UE4SS-settings.ini, set GuiConsoleEnabled and
    GuiConsoleVisible to 0.
-4. Copy the IcarusVanillaPlus_OrbitalNotepad folder from the repository into Win64\ue4ss\Mods\,
+4. Copy the IcarusFieldKit_OrbitalNotepad folder from the repository into Win64\ue4ss\Mods\,
    keeping its enabled.txt file. If an older copy is there, copy over it and don't
    delete anything. Keep every file with "list_" in its name, there and in Mods: those are
    the players' tasks.
-   If there is a folder called IcarusOrbitalNotepad, the mod's earlier name, rename it to
-   IcarusVanillaPlus_OrbitalNotepad before copying, and remove its line from Mods\mods.txt if it has one.
+   If there is a folder called IcarusVanillaPlus_OrbitalNotepad
+   or IcarusOrbitalNotepad, the mod's earlier names, rename it to
+   IcarusFieldKit_OrbitalNotepad before copying, and remove its line from Mods\mods.txt if it has one.
 5. Only add new files, apart from the two settings in step 3. Don't change, move or delete
    any existing game file, and don't touch my save data.
 6. Before each step, tell me what you will download, copy or change and where, and wait for
@@ -74,8 +75,8 @@ You only copy UE4SS and this mod folder into the `Win64` folder by hand. The mod
 2. Extract `dwmapi.dll` and the `ue4ss` folder into
    `<Steam library>\steamapps\common\Icarus\Icarus\Binaries\Win64`.
    These are new files; no existing game file is changed.
-3. Copy the `IcarusVanillaPlus_OrbitalNotepad` folder from this repository into
-   `...\Win64\ue4ss\Mods\`, so you end up with `...\Win64\ue4ss\Mods\IcarusVanillaPlus_OrbitalNotepad\Scripts\main.lua`.
+3. Copy the `IcarusFieldKit_OrbitalNotepad` folder from this repository into
+   `...\Win64\ue4ss\Mods\`, so you end up with `...\Win64\ue4ss\Mods\IcarusFieldKit_OrbitalNotepad\Scripts\main.lua`.
    The `enabled.txt` file inside it turns the mod on.
 4. Start Icarus (if it was running, close it completely first) and load into a prospect.
    Open an Orbital Exchange: the **TO-DO LIST** button is beside REQUEST EQUIPMENT.
@@ -83,15 +84,15 @@ You only copy UE4SS and this mod folder into the `Win64` folder by hand. The mod
 
 ### Updating
 
-The mod manager updates the mod for you. If you installed it without the manager:
+The app updates the mod for you. If you installed it without the app:
 
-Close Icarus and replace the mod's folder with the new one. The tasks and settings are kept beside it, in the `IcarusVanillaPlus_OrbitalNotepad_*.txt` files in `ue4ss\Mods`. On a dedicated server, stop the server and do the same there.
+Close Icarus and replace the mod's folder with the new one. The tasks and settings are kept beside it, in the `IcarusFieldKit_OrbitalNotepad_*.txt` files in `ue4ss\Mods`. On a dedicated server, stop the server and do the same there.
 
 The first versions had one text box instead of tasks. Each line of that text becomes a task for everyone. Update the server and all players together.
 
 Earlier versions kept the lists in the mod's folder. If the old folder still has `list_*.txt` files, copy the new folder over the old one instead of deleting it first. Each list is moved out the first time it is opened.
 
-The folder was called `IcarusOrbitalNotepad` before. If you have that one, close Icarus, rename it to `IcarusVanillaPlus_OrbitalNotepad`, and copy the new folder over it. If `ue4ss\Mods\mods.txt` has a line for `IcarusOrbitalNotepad`, delete that line. Files in `ue4ss\Mods` that start with `IcarusOrbitalNotepad_` are renamed by the mod. If both folders are there and turned on, only the old one runs.
+The folder was called `IcarusVanillaPlus_OrbitalNotepad` before, and `IcarusOrbitalNotepad` before that. If you have one of those, close Icarus, rename it to `IcarusFieldKit_OrbitalNotepad`, and copy the new folder over it. If `ue4ss\Mods\mods.txt` has a line for the earlier name, delete that line. The mod renames its files in `ue4ss\Mods` that start with the earlier name. If both folders are there and turned on, only the old one runs.
 
 ### Dedicated server
 
@@ -100,7 +101,7 @@ If you play alone or host from your own game, your PC is the server and you can 
 1. Stop the dedicated server (Windows).
 2. Follow steps 1 to 3 above, but use the server's `Icarus\Binaries\Win64` folder. It holds `IcarusServer-Win64-Shipping.exe`.
 3. In `ue4ss\UE4SS-settings.ini`, set `GuiConsoleEnabled = 0` and `GuiConsoleVisible = 0`.
-4. Start the server. Once a prospect is loaded, `ue4ss\UE4SS.log` shows `[IcarusVanillaPlus_OrbitalNotepad] ready to keep lists`.
+4. Start the server. Once a prospect is loaded, `ue4ss\UE4SS.log` shows `[IcarusFieldKit_OrbitalNotepad] ready to keep lists`.
 
 A rented server works only if the host lets you upload `.dll` files.
 
@@ -119,9 +120,9 @@ A rented server works only if the host lets you upload `.dll` files.
 
 ### The menu
 
-With several Vanilla+ mods, F2 opens one round menu for all of them. Move the mouse to **To-do list** and click. The middle of the menu says what a click does. F2 or Esc closes it without a choice. If this is the only one with something to show, F2 shows and hides it directly, without the menu.
+With several Field Kit mods, F2 opens one round menu for all of them. Move the mouse to **To-do list** and click. The middle of the menu says what a click does. F2 or Esc closes it without a choice. If this is the only one with something to show, F2 shows and hides it directly, without the menu.
 
-The key is the same for all Vanilla+ mods. To use another one, change `KEY` in `ue4ss\Mods\IcarusVanillaPlus_menu.txt` and restart the game. The file appears after the first start. Pick a key the game doesn't use: F3, for example, is its Take Screenshot key.
+The key is the same for all Field Kit mods. To use another one, change `KEY` in `ue4ss\Mods\IcarusFieldKit_menu.txt` and restart the game. The file appears after the first start. Pick a key the game doesn't use: F3, for example, is its Take Screenshot key.
 
 ### On the screen
 
@@ -131,7 +132,7 @@ If there are more than 8 open tasks, the rest is counted as "+2 more". The Netwo
 
 ### Settings
 
-They are in `ue4ss\Mods\IcarusVanillaPlus_OrbitalNotepad_settings.txt`, which is made the first time the game starts with the mod. Restart the game after a change.
+They are in `ue4ss\Mods\IcarusFieldKit_OrbitalNotepad_settings.txt`, which is made the first time the game starts with the mod. Restart the game after a change.
 
 | Setting | Default | What it does |
 | --- | --- | --- |
@@ -154,16 +155,16 @@ A task holds up to 120 characters and a list up to 2,000, fewer with accented le
 
 In text files in `...\ue4ss\Mods`, one for each prospect. They are not part of the Icarus save, so back them up and move them along with your saves.
 
-- Tasks for everyone: on the server, in `IcarusVanillaPlus_OrbitalNotepad_list_<prospect>.txt`
-- Your own tasks: on your PC, in `IcarusVanillaPlus_OrbitalNotepad_my_list_<prospect>.txt`
+- Tasks for everyone: on the server, in `IcarusFieldKit_OrbitalNotepad_list_<prospect>.txt`
+- Your own tasks: on your PC, in `IcarusFieldKit_OrbitalNotepad_my_list_<prospect>.txt`
 
 ## Uninstall
 
-Delete the `IcarusVanillaPlus_OrbitalNotepad` folder. The tasks and settings stay in the `IcarusVanillaPlus_OrbitalNotepad_*.txt` files beside it. Delete those too if you don't need them. If you remove all Vanilla+ mods, delete `IcarusVanillaPlus_menu.txt` there too. To remove UE4SS entirely, delete `dwmapi.dll` and the `ue4ss` folder from `Win64`.
+Delete the `IcarusFieldKit_OrbitalNotepad` folder. The tasks and settings stay in the `IcarusFieldKit_OrbitalNotepad_*.txt` files beside it. Delete those too if you don't need them. If you remove all Field Kit mods, delete `IcarusFieldKit_menu.txt` and, if it is there, `IcarusVanillaPlus_menu.txt` too. To remove UE4SS entirely, delete `dwmapi.dll` and the `ue4ss` folder from `Win64`.
 
 ## Troubleshooting
 
-Look in `...\Win64\ue4ss\UE4SS.log` for lines starting with `[IcarusVanillaPlus_OrbitalNotepad]`.
+Look in `...\Win64\ue4ss\UE4SS.log` for lines starting with `[IcarusFieldKit_OrbitalNotepad]`.
 
 | Line or message | What it means |
 | --- | --- |
@@ -180,11 +181,11 @@ Look in `...\Win64\ue4ss\UE4SS.log` for lines starting with `[IcarusVanillaPlus_
 | Path | What it does |
 | --- | --- |
 | `Scripts/main.lua` | Entry point: connects the parts below |
-| `Scripts/renamed.lua` | Keeps the mod from running twice while a copy under its earlier name is still turned on |
-| `Scripts/bar.lua` | Tells the optional Icarus Vanilla+ icon bar that this mod is running |
-| `Scripts/menu.lua`, `Scripts/wheel.lua` | The menu, the same in every Vanilla+ mod that has something to show |
+| `Scripts/renamed.lua` | Keeps the mod from running twice while a copy under an earlier name is still turned on |
+| `Scripts/bar.lua` | Tells the optional Icarus Field Kit icon bar that this mod is running |
+| `Scripts/menu.lua`, `Scripts/wheel.lua` | The menu, the same in every Field Kit mod that has something to show |
 | `menu/` | The pictures of the menu |
-| `IcarusVanillaPlus_menu.txt` | In `ue4ss\Mods`: the key that opens the menu |
+| `IcarusFieldKit_menu.txt` | In `ue4ss\Mods`: the key that opens the menu |
 | `Scripts/exchange.lua` | Finds the open exchange screen and adds the button |
 | `Scripts/window.lua` | The window with the list |
 | `Scripts/hud.lua` | The open tasks on the screen |
